@@ -95,7 +95,7 @@ function updateHint(): void {
     else if (isNearChest(playerRoot.position) && !isNearWagon()) showHint(isChestOpen() ? "E : refermer l'œuf surprise" : "E : ouvrir l'œuf surprise");
     else if (isNearWagon())         showHint("E : monter dans le wagonnet");
     else if (finished)              showHint("Arrivée auprès de la baleine !");
-    else showHint("Sors de l'hôtel et suis les panneaux jusqu'au Corail Express · ZQSD ou flèches, cliquer-glisser, V : vue casque");
+    else showHint("Sors de l'hôtel et suis le chemin jusqu'au Corail Express · ZQSD ou flèches, cliquer-glisser, V : vue casque");
 }
 
 hooksRenderLoop.set('wagon.move', (dt:number) => {
