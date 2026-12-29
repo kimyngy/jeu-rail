@@ -4,8 +4,6 @@ import { hooksMouseClick } from "./controls/mouse.ts";
 import { hooksRenderLoop } from "./controls/refresh.ts";
 import { playerOnBoard, playerRoot } from "./player.ts";
 import { showAlert } from "./hud.ts";
-import { getDistanceNear } from "./track.ts";
-import { zoneAt, type ZoneId } from "./zones.ts";
 import "./end_screen.ts";
 
 /*
@@ -13,18 +11,18 @@ import "./end_screen.ts";
     sujets de l'album. Une photo réussie apparaît comme un polaroid.
  */
 
-// Ce que l'album demande, monde par monde
+// La liste des photos à prendre, dans n'importe quel ordre
 const ALBUM = [
-    { id: "hippocampe",    zone: "foret",   name: "un hippocampe" },
-    { id: "crabeChapeau",  zone: "village", name: "le crabe à chapeau" },
-    { id: "crabeNoeud",    zone: "village", name: "le crabe à nœud" },
-    { id: "meduse",        zone: "grotte",  name: "une méduse" },
-    { id: "volcan",        zone: "volcan",  name: "le volcan" },
-    { id: "tortue",        zone: "lagon",   name: "une tortue" },
-    { id: "raie",          zone: "lagon",   name: "une raie" },
-    { id: "poisson",       zone: "lagon",   name: "un poisson" },
-    { id: "baleine",       zone: "lagon",   name: "la baleine" },
-] as const satisfies readonly { id: string; zone: ZoneId; name: string }[];
+    { id: "hippocampe",   name: "Un hippocampe" },
+    { id: "crabeChapeau", name: "Le crabe à chapeau" },
+    { id: "crabeNoeud",   name: "Le crabe à nœud" },
+    { id: "meduse",       name: "Une méduse" },
+    { id: "volcan",       name: "Le volcan" },
+    { id: "tortue",       name: "Une tortue" },
+    { id: "raie",         name: "Une raie" },
+    { id: "poisson",      name: "Un poisson" },
+    { id: "baleine",      name: "La baleine" },
+] as const;
 type SubjectId = (typeof ALBUM)[number]["id"];
 
 const FILM       = 20;  // Nombre de photos disponibles
@@ -68,11 +66,8 @@ document.querySelector("#end h1")?.after(result);
 let hideTimer = 0;
 
 function refresh(): void {
-    const zone = zoneAt(getDistanceNear(playerRoot.position)).id;
-    const here = ALBUM.filter(entry => entry.zone === zone).map(entry => (taken.has(entry.id) ? "✓ " : "○ ") + entry.name);
-    const lines = [`📷 Album ${taken.size}/${ALBUM.length} · Photos restantes : ${film}`];
-    if (here.length) lines.push(here.join("   "));
-    const text = lines.join("\n");
+    const list = ALBUM.map(entry => (taken.has(entry.id) ? "✓ " : "○ ") + entry.name);
+    const text = [`📷 Photos à prendre : ${taken.size}/${ALBUM.length}`, ...list, `Pellicule : ${film}`].join("\n");
     if (counter.textContent !== text) counter.textContent = text;
     const summary = `Album : ${taken.size} photo(s) sur ${ALBUM.length}.`;
     if (result.textContent !== summary) result.textContent = summary;
