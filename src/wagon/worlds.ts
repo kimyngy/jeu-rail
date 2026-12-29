@@ -10,6 +10,7 @@ import { trackPoints } from "./track.ts";
 import { zoneById } from "./zones.ts";
 import { frame, group, part, toWorld } from "./place.ts";
 import { createBubbles } from "./particles.ts";
+import { addPhotoSubject } from "./photo.ts";
 import { createShell } from "./shell.ts";
 import { seahorse } from "./seahorse.ts";
 import { paint, randomSequence } from "./paint.ts";
@@ -202,6 +203,7 @@ for (let i = 0; i < 12; i++) {
         return arm;
     });
     let hidden = 0;
+    addPhotoSubject(crab, () => hidden < 0.5);
     animations.push(dt => {
         const near = Vector3.Distance(playerRoot.position, position) < 4.5 ? 1 : 0;
         hidden += (near - hidden) * Math.min(dt * (near ? 6 : 1.2), 1);
