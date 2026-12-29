@@ -150,6 +150,7 @@ for (let i = 0; i < 7; i++) {
     const y = -12 + (i % 3) * 2.5;
     const horse = seahorse(new Vector3(forest.x + Math.cos(angle) * 8, y, forest.z + Math.sin(angle) * 8), ["#ffb000", "#ff7a3c", "#ffe05a"][i % 3]);
     horse.scaling.setAll(1.3);
+    addPhotoSubject({ id: "hippocampe", radius: 1.2, range: 28, position: () => horse.position.add(new Vector3(0, 1.1, 0)) });
     animations.push(() => {
         const a = angle + time * 0.15;
         horse.position.set(forest.x + Math.cos(a) * 8, y + Math.sin(time * 1.5 + i) * 0.5, forest.z + Math.sin(a) * 8);
@@ -203,7 +204,20 @@ for (let i = 0; i < 12; i++) {
         return arm;
     });
     let hidden = 0;
-    addPhotoSubject(crab, () => hidden < 0.5);
+    // Deux crabes se distinguent : l'un porte un chapeau, l'autre un nœud
+    if (i === 3) {
+        part(cylinder(0.06, 0.7), "#2f7bff", 0.45, crab, 0, 0.76, -0.04);
+        part(cylinder(0.36, 0.44, 0.36), "#2f7bff", 0.45, crab, 0, 0.95, -0.04);
+        part(cylinder(0.09, 0.45), "#ffd21f", 0.6, crab, 0, 0.83, -0.04);
+    }
+    if (i === 8) {
+        for (const s of [-1, 1]) part(cylinder(0.4, 0.38, 0, 12), "#ff6ab5", 0.6, crab, s * 0.2, 0.84, -0.04).rotation.z = s * Math.PI / 2;
+        part(sphere(0.2, 8), "#ffd21f", 0.6, crab, 0, 0.84, -0.04);
+    }
+    if (i === 3 || i === 8) addPhotoSubject({
+        id: i === 3 ? "crabeChapeau" : "crabeNoeud", radius: 0.8, range: 22,
+        position: () => crab.position.add(new Vector3(0, 0.5, 0)), visible: () => hidden < 0.5,
+    });
     animations.push(dt => {
         const near = Vector3.Distance(playerRoot.position, position) < 4.5 ? 1 : 0;
         hidden += (near - hidden) * Math.min(dt * (near ? 6 : 1.2), 1);
@@ -271,6 +285,7 @@ for (let i = 0; i < 7; i++) {
     });
     part(MeshBuilder.CreateTube("world.lava", { path, radiusFunction: k => 0.35 - k * 0.03, tessellation: 6 }, scene), "#ff7a1f", 0.85, null);
 }
+addPhotoSubject({ id: "volcan", radius: 8, range: 70, position: () => new Vector3(volcano.x, craterY - 4, volcano.z) });
 createBubbles("world.eruption", new Vector3(volcano.x, craterY + 0.5, volcano.z), { rate: 45, size: 0.9, life: 4, speed: 2.2, spread: 1.6 }).start();
 
 /* ===================== 6. LE SANCTUAIRE DE LA BALEINE ===================== */
@@ -325,6 +340,7 @@ arch(lagoon.start + lagoonLength * 0.62, "#e8637a", ["#ffb14a", "#62d6c0", "#c99
         flipper.rotation.y = s * 0.5;
         return { pivot, s };
     });
+    addPhotoSubject({ id: "tortue", radius: 1.5, range: 30, position: () => turtle.position });
     const speed = side * 0.25;
     animations.push(() => {
         const a = time * speed + i * 2;
@@ -350,6 +366,7 @@ arch(lagoon.start + lagoonLength * 0.62, "#e8637a", ["#ffb14a", "#62d6c0", "#c99
         part(MeshBuilder.CreateRibbon("world.wing", { pathArray: [front, back], sideOrientation: Mesh.DOUBLESIDE }, scene), "#4a63a8", 0.4, pivot);
         return { pivot, s };
     });
+    addPhotoSubject({ id: "raie", radius: 2.6, range: 38, position: () => manta.position });
     animations.push(() => {
         const a = time * 0.14 + i * 2.1;
         manta.position.set(center.x + Math.cos(a) * 6, center.y + Math.sin(time * 0.6 + i) * 0.7, center.z + Math.sin(a) * 6);

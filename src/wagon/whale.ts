@@ -3,6 +3,7 @@ import { scene } from "./base.ts";
 import { DOOR, SEA, WHALE } from "./config.ts";
 import { hooksRenderLoop } from "./controls/refresh.ts";
 import { paint } from "./paint.ts";
+import { addPhotoSubject } from "./photo.ts";
 import { createBubbles } from "./particles.ts";
 import { getTrackPoint, trackLength } from "./track.ts";
 import { ride } from "./wagon_state.ts";
@@ -77,6 +78,8 @@ calf.name = "whale.calf";
 calf.parent = whaleRoot;
 calf.position.set(-11, -2.5, -5);
 calf.scaling.setAll(0.34);
+
+addPhotoSubject({ id: "baleine", radius: 8, range: 90, position: () => whaleRoot.position, visible: () => whaleRoot.isEnabled() });
 
 // Elle décrit lentement une grande ellipse
 const meeting = getTrackPoint(trackLength).add(new Vector3(-8, 7, 26)); // Près du bout des rails

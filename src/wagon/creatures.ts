@@ -6,6 +6,7 @@ import { hooksRenderLoop } from "./controls/refresh.ts";
 import { zoneById, type ZoneId } from "./zones.ts";
 import { getTrackPoint, getTrackTangent } from "./track.ts";
 import { paint, randomSequence } from "./paint.ts";
+import { addPhotoSubject } from "./photo.ts";
 
 /*
     Les habitants : bancs de poissons et méduses (le reste du décor vivant).
@@ -59,6 +60,7 @@ schools.forEach(([id, position, offset, height, color], school) => {
         const fish = fishModels[color].createInstance(`fish.${school}.${i}`);
         fish.scaling.setAll(0.7 + random() * 0.4);
         fish.isPickable = false;
+        if (id === "lagon") addPhotoSubject({ id: "poisson", radius: 0.5, range: 25, position: () => fish.position });
         swimmers.push({ mesh: fish, center, speed, radius: 1.6 + random() * 1.6, phase: i * 0.45 + random() * 0.3, lift: random() * 1.6 - 0.8, fear: 0 });
     }
 });
@@ -103,6 +105,7 @@ jellySpots.forEach(([id, position], i) => {
         jelly.position.y = Math.min(jelly.position.y, SEA.LEVEL - 2.5);
         jelly.scaling.setAll(0.8 + random() * 0.8);
         jelly.isPickable = false;
+        if (id === "grotte") addPhotoSubject({ id: "meduse", radius: 0.9, range: 25, position: () => jelly.position });
         floaters.push({ mesh: jelly, material, color: material.emissiveColor.clone(), y: jelly.position.y, phase: random() * 6, glow: 0 });
     }
 });
