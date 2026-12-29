@@ -2,13 +2,13 @@ import { Matrix, TransformNode, Vector3 } from "@babylonjs/core";
 import { scene } from "./base.ts";
 import { hooksMouseClick } from "./controls/mouse.ts";
 import { hooksRenderLoop } from "./controls/refresh.ts";
-import { playerOnBoard, playerRoot } from "./player.ts";
+import { playerRoot } from "./player.ts";
 import { showAlert } from "./hud.ts";
 import "./end_screen.ts";
 
 /*
-    ESSAI : le photographe sous-marin. Depuis la navette, on clique sur les crabes
-    avant qu'ils se cachent. La pellicule est limitée.
+    ESSAI : le photographe sous-marin. Depuis la navette ou à pied, on clique sur les
+    crabes avant qu'ils se cachent. La pellicule est limitée.
  */
 
 const GOAL       = 5;  // Crabes différents à photographier
@@ -54,7 +54,7 @@ function onScreen(position: Vector3): { x: number; y: number } | null {
 }
 
 function takePhoto(): void {
-    if (!playerOnBoard || !started || count >= GOAL) return;
+    if (!started || count >= GOAL) return;
     if (film === 0) {
         showAlert("Plus de pellicule !");
         return;
@@ -89,7 +89,7 @@ hooksMouseClick.set("photo.click", takePhoto);
 
 hooksRenderLoop.set("photo.mission", () => {
     counter.hidden = !started;
-    if (started || !playerOnBoard) return;
+    if (started) return;
     if (!subjects.some(s => Vector3.Distance(s.node.position, playerRoot.position) < ANNOUNCE)) return;
     started = true;
     showAlert("Mission photo : clique sur 5 crabes avant qu'ils se cachent !", 5);
