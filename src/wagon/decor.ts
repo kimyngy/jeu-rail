@@ -6,6 +6,7 @@ import { addObstacle } from "./collision.ts";
 import { branchCoral, brainCoral, crystal, rock, seaweed, starfish, tubeCoral } from "./models.ts";
 import { randomSequence } from "./paint.ts";
 import { zoneAt, type ZoneId } from "./zones.ts";
+import { addPhotoSubject } from "./photo.ts";
 
 /*
     Le petit décor posé le long des rails : chaque monde a ses propres formes et couleurs.
@@ -44,6 +45,8 @@ function instance(model: Mesh, position: Vector3, scale: number): InstancedMesh 
     copy.scaling.setAll(scale);
     copy.rotation.y = random() * Math.PI * 2;
     copy.isPickable = false;
+    // Les étoiles de mer font partie de la liste des photos
+    if (model.name.startsWith("model.starfish")) addPhotoSubject({ id: "etoile", radius: 0.55 * scale, range: 20, position: () => copy.position.add(new Vector3(0, 0.15, 0)) });
     return copy;
 }
 

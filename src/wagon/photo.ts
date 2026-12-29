@@ -21,6 +21,7 @@ const ALBUM = [
     { id: "tortue",       name: "Une tortue" },
     { id: "raie",         name: "Une raie" },
     { id: "poisson",      name: "Un poisson" },
+    { id: "etoile",       name: "Une étoile de mer" },
     { id: "baleine",      name: "La baleine" },
 ] as const;
 type SubjectId = (typeof ALBUM)[number]["id"];
