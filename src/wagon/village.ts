@@ -1,4 +1,4 @@
-import { Color3, Curve3, Mesh, MeshBuilder, PointLight, TransformNode, Vector3 } from "@babylonjs/core";
+import { Color3, Color4, Curve3, DynamicTexture, Mesh, MeshBuilder, ParticleSystem, PointLight, TransformNode, Vector3 } from "@babylonjs/core";
 import { scene } from "./base.ts";
 import { hooksRenderLoop } from "./controls/refresh.ts";
 import { addBox } from "./collision.ts";
@@ -335,13 +335,49 @@ add(tube(0.08, 3.7, 3.7, 48), "#7fd8f0", -22, GROUND + 0.6, -3, 0, 0.5);
 add(lathe([[0.5, 0.4], [0.28, 0.9], [0.22, 1.5], [0.4, 1.9], [1.05, 2.1], [1.15, 2.3], [0.95, 2.25], [0.2, 2.1]]), "#e6dcef", -22, GROUND, -3, 0, -1);
 add(blob(0.65, 3), "#ffd666", -22, GROUND + 2.5, -3, 0, -1);
 box(-22, -3, 1.9, 1.9, GROUND, GROUND + 1);
-for (let i = 0; i < 8; i++) {
-    const angle = i * Math.PI / 4;
-    for (let k = 1; k <= 4; k++) { // Les jets d'eau
-        add(ball(0.14 - k * 0.015), "#bfefff", -22 + Math.cos(angle) * k * 0.3, GROUND + 2.2 + k * 0.25 - k * k * 0.12, -3 + Math.sin(angle) * k * 0.3, 0, 0.9);
-    }
-}
 
+/* L'eau qui coule : des gouttes jaillissent du sommet et débordent de la vasque */
+const drop = new DynamicTexture("village.drop", 32, scene);
+const pen = drop.getContext() as CanvasRenderingContext2D;
+pen.fillStyle = "#ffffff";
+pen.beginPath();
+pen.arc(16, 16, 14, 0, Math.PI * 2);
+pen.fill();
+drop.update();
+drop.hasAlpha = true;
+
+// radius et height : point de départ ; out et up : vitesse vers l'extérieur et vers le haut
+function water(rate: number, radius: number, height: number, out: number, up: number, life: number): void {
+    const system = new ParticleSystem("village.water", Math.ceil(rate * life * 1.5), scene);
+    system.particleTexture = drop;
+    system.emitter     = new Vector3(sx(-22), GROUND + height, sz(-3));
+    system.updateSpeed = 1 / 60; // Les durées sont en secondes
+    system.emitRate    = rate;
+    system.minLifeTime = life * 0.95;
+    system.maxLifeTime = life;
+    system.minSize     = 0.09;
+    system.maxSize     = 0.18;
+    system.color1      = new Color4(0.75, 0.93, 1, 0.95);
+    system.color2      = new Color4(0.5, 0.82, 0.98, 0.9);
+    system.colorDead   = new Color4(0.6, 0.88, 1, 0.3);
+    system.blendMode   = ParticleSystem.BLENDMODE_STANDARD;
+    system.gravity     = new Vector3(0, -7, 0);
+    system.minEmitPower = system.maxEmitPower = 1;
+    let angle = 0;
+    system.startPositionFunction = (_world, position) => {
+        angle = Math.random() * Math.PI * 2;
+        position.set(sx(-22) + Math.cos(angle) * radius, GROUND + height, sz(-3) + Math.sin(angle) * radius);
+    };
+    system.startDirectionFunction = (_world, direction) => {
+        const speed = out * (0.92 + Math.random() * 0.16);
+        direction.set(Math.cos(angle) * speed, up * (0.9 + Math.random() * 0.2), Math.sin(angle) * speed);
+    };
+    system.preWarmCycles = 120; // L'eau coule déjà à l'ouverture de la page
+    system.preWarmStepOffset = 1;
+    system.start();
+}
+water(420, 0,    2.85, 1.4, 2.2, 1.18);  // Le jet du sommet, qui retombe dans le bassin
+water(240, 1.15, 2.28, 0.6, 0,   0.68); // Le débordement de la vasque
 stay();
 
 /* LES BÂTIMENTS */
