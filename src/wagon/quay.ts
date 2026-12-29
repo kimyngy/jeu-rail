@@ -88,14 +88,15 @@ for (let z = -7; z <= 5; z += 0.6) {
         fixed(plank);
     }
 }
-const quayPosts = [-4.6, 4.6].map(x => [-5, 4].map(z => post(toWorld(quay, x, -0.06, z), 5)));
-for (const [a, b] of quayPosts) garland(a, b, 5);
-garland(quayPosts[0][1], quayPosts[1][1], 5);
-// Le panneau, de l'autre côté du wagonnet quand on arrive
-const signBase = toWorld(quay, -4.6, 0, -0.5);
-post(signBase.add(new Vector3(0, -0.06, -1.3)), 2.2);
-post(signBase.add(new Vector3(0, -0.06, 1.3)), 2.2);
-sign("CORAIL EXPRESS", 3.4, signBase.add(new Vector3(0, 2.3, 0)), -Math.PI / 2);
+// La guirlande, côté mer seulement : côté village, les panneaux restent dégagés
+const [first, last] = [-5, 4].map(z => post(toWorld(quay, 4.6, -0.06, z), 5));
+garland(first, last, 5);
+// Deux panneaux sur pieds, de part et d'autre de la navette
+for (const [text, z] of [["EMBARQUEMENT", 4], ["CORAIL EXPRESS", -4]] as const) {
+    const base = toWorld(quay, -4.6, 0, z);
+    for (const side of [-1.1, 1.1]) post(base.add(new Vector3(0, -0.06, side)), 2.2);
+    sign(text, 3, base.add(new Vector3(0, 2.4, 0)), -Math.PI / 2);
+}
 lamp(toWorld(quay, -3, 3, 0), "#ffb46b", 0.45);
 lamp(toWorld(quay, 3, 3, 2), "#ff6fae", 0.4);
 

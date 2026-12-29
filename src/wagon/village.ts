@@ -390,19 +390,11 @@ for (const x of [-18.3, -15.7]) add(tube(2.4, 0.1), "#f4f0e6", x, GROUND + 1.2, 
 for (let i = 0; i < 6; i++) add(cube(0.47, 0.08, 1.5), i % 2 ? "#ffffff" : "#2f9e4f", -18.18 + i * 0.47, GROUND + 2.4, 3.6);
 stay();
 
-/* PANNEAUX ET ARCHE D'EMBARQUEMENT */
+/* LE PANNEAU QUI INDIQUE LE CHEMIN */
 moveWith(-18.4, -7.5);
 add(tube(2.4, 0.16), "#9b5a32", -18.4, GROUND + 1.2, -7.5, 0, 0.25);
 box(-18.4, -7.5, 0.1, 0.1, GROUND, GROUND + 2.4);
 sign("CORAIL EXPRESS  →", 3, new Vector3(-18.4 + ox, GROUND + 2.75, -7.5 + oz), 0, "←  CORAIL EXPRESS");
-moveWith(-12.5, -1);
-for (const z of [-4.3, 2.3]) {
-    add(tube(4, 0.3), "#9b5a32", -12.5, GROUND + 2, z, 0, 0.25);
-    box(-12.5, z, 0.15, 0.15, GROUND, GROUND + 4);
-}
-add(cube(0.25, 0.25, 6.9), "#9b5a32", -12.5, GROUND + 3.9, -1, 0, 0.25);
-sign("EMBARQUEMENT", 4, new Vector3(-12.5 + ox, GROUND + 4.55, -1 + oz), E);
-stay();
 
 /* MOBILIER, VÉGÉTATION, LIMITES */
 [[-25.5, -10], [-18.5, -10.5], [-27.5, 4], [-9, 2]].forEach(([x, z]) => lampPost(x, z));

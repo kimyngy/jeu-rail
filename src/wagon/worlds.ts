@@ -61,7 +61,7 @@ for (const side of [-1, 1]) {
 animations.push(dt => beams.rotation.y += dt * 0.7);
 
 // Parasols au bord du quai
-[[3, -6.8, "#ff4f8b"], [3, 6.8, "#38c8ff"], [13, -6.6, "#ffd21f"], [16, 6.6, "#8cff5a"]].forEach(([distance, offset, hex]) => {
+[[3, 6.8, "#38c8ff"], [16, 6.6, "#8cff5a"]].forEach(([distance, offset, hex]) => {
     const position = toWorld(frame(distance as number), offset as number, -0.06, 0);
     const node = group(position);
     part(cylinder(2.6, 0.14), "#f4f0e6", 0.3, node, 0, 1.3, 0);
