@@ -83,11 +83,11 @@ export const VILLAGE    = {
     WALK: [
         [-31.7, -24.3, -25.8, -18.6], // La chambre d'hôtel
         [-36, -20, -19.4, -11],       // Devant l'hôtel
-        [-37.4, -17.2, -11.8, 7.1],   // La place
-        [-37.4, -17.2, 6.4, 14.5],    // La plage
-        [-18.5, -3, -7.1, 5.8],       // La rue de l'embarquement
+        [-42.2, -19, -13.4, 8.3],     // La place
+        [-42.2, -19, 7.5, 16.8],      // La plage
+        [-20.5, -3, -8, 6.8],         // La rue de l'embarquement
     ],
-    AREA: [-59, -3, -49, 18],         // Terrain plat, sans palmiers au hasard       // Terrain plat, sans palmiers au hasard
+    AREA: [-67, -3, -55, 21],     // Terrain plat, sans palmiers au hasard
 };
 export const ISLAND     = {
     // Contour : la plage du quai, réunie à une grande terre à l'arrière (centre et rayons)

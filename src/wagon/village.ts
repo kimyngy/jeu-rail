@@ -20,7 +20,7 @@ const random = randomSequence(5);
 const batches = new Map<string, Mesh[]>(); // Les objets fixes sont fusionnés par couleur
 
 // Le village est écarté autour de l'entrée du quai : les distances grandissent, pas les objets
-const SPREAD = 1.35;
+const SPREAD = 1.55;
 const sx = (x: number) => -5 + (x + 5) * SPREAD;
 const sz = (z: number) => -1 + (z + 1) * SPREAD;
 // Un ensemble de plusieurs pièces se déplace d'un bloc, avec son point d'ancrage
@@ -231,13 +231,6 @@ function hedge(x1: number, z1: number, x2: number, z2: number): void {
         if (i % 3 === 0) add(ball(0.2), ["#ff4f8b", "#ffd21f", "#ffffff"][i % 9 / 3], x, GROUND + 0.8, z, 0, 0.5);
     }
 }
-function barrel(x: number, z: number): void {
-    x = sx(x);
-    z = sz(z);
-    add(tube(0.9, 0.65), "#9b5a32", x, GROUND + 0.45, z, 0, 0.25);
-    for (const y of [0.2, 0.7]) add(tube(0.08, 0.7), "#33415c", x, GROUND + y, z);
-    addBox(x, z, 0.35, 0.35, GROUND, GROUND + 0.9);
-}
 function parasol(x: number, z: number, hex: string): void {
     x = sx(x);
     z = sz(z);
@@ -301,18 +294,18 @@ const paths: Vector3[] = [];
 function path(points: [number, number][]): void {
     const curve = Curve3.CreateCatmullRomSpline(points.map(([x, z]) => new Vector3(sx(x), 0, sz(z))), 12, false).getPoints();
     curve.forEach((p, i) => {
-        if (i % 3 !== 0) return;
+        if (i % 2 !== 0) return;
         paths.push(p);
         const size = 1.9 + random() * 0.6;
         add(tube(1, 1, 1, 20), "#dcbd85", p.x + (random() - 0.5) * 0.3, GROUND + 0.026 + random() * 0.002, p.z + (random() - 0.5) * 0.3, random() * 3, -1)
             .scaling.set(size, 0.012, size * (0.85 + random() * 0.2));
     });
 }
-path([[-22, -13], [-22.4, -9.5], [-19.2, -6.6], [-18.4, -2.5], [-16, -0.4], [-11.5, -1.4], [-5, 0]]);
+path([[-19.8, -11.5], [-22.4, -9.5], [-19.2, -6.6], [-18.4, -2.5], [-16, -0.4], [-11.5, -1.4], [-5, 0]]);
 path([[-22.4, -9.5], [-25.4, -7.2], [-26, -2.8], [-27.8, -2.6]]);
 path([[-18.4, -2.5], [-19.8, 2], [-22.5, 4.5], [-22, 7]]);
 // Des bouquets de fleurs dans l'herbe, hors des chemins
-for (let i = 0; i < 140; i++) {
+for (let i = 0; i < 45; i++) {
     const x = sx(-29 + random() * 23), z = sz(-13 + random() * 18);
     if (paths.some(p => Math.hypot(p.x - x, p.z - z) < 1.7) || Math.hypot(x - sx(-22), z - sz(-3)) < 2.8) continue;
     const hex = ["#ffffff", "#ff8fb3", "#ffe066", "#c9a6ff"][i % 4];
@@ -361,7 +354,7 @@ house({ x: -32, z: 7,   yaw: E, width: 5.5, depth: 4.5, height: 3.4, wall: "#e8c
 // L'arrière-plan : des maisons derrière l'hôtel, pour que le village continue
 const walls = ["#ffd98a", "#ffc2d4", "#bfe3ff", "#9fe0d0", "#ffc7a0"];
 const roofs = ["#d8432f", "#2f6fb5", "#d8632f", "#2f8f6f", "#8a4ab0"];
-[[-38, -28], [-29, -31], [-20, -29], [-11, -31], [-40, -12], [-41, 2]].forEach(([x, z], i) =>
+[[-38, -28], [-29, -31], [-20, -29], [-11, -31], [-38, -12]].forEach(([x, z], i) =>
     house({ x, z, yaw: i < 4 ? 0 : E, width: 6, depth: 5, height: i % 2 ? 5 : 3.6, wall: walls[i % 5], roof: roofs[(i + 2) % 5] }));
 
 /* LA TERRASSE DU CAFÉ */
@@ -412,11 +405,10 @@ sign("EMBARQUEMENT", 4, new Vector3(-12.5 + ox, GROUND + 4.55, -1 + oz), E);
 stay();
 
 /* MOBILIER, VÉGÉTATION, LIMITES */
-[[-25.5, -10], [-18.5, -10.5], [-27.5, 4], [-15.5, -8], [-9, -3.6], [-9, 2], [-20, 9]].forEach(([x, z]) => lampPost(x, z));
+[[-25.5, -10], [-18.5, -10.5], [-27.5, 4], [-9, 2]].forEach(([x, z]) => lampPost(x, z));
 bench(-22, 1.2, S);
 bench(-25.8, -3, E);
 bench(-18.2, -3, W);
-for (const [x, z] of [[-7.6, -5.4], [-7, -5.9], [-13.4, -6], [-28.8, -8.6]]) barrel(x, z);
 // Planches de surf contre la boutique de plongée
 ["#ff4f8b", "#ffd21f", "#38e0ff"].forEach((hex, i) => {
     moveWith(-12.3, -5.9);
@@ -427,13 +419,11 @@ for (const [x, z] of [[-7.6, -5.4], [-7, -5.9], [-13.4, -6], [-28.8, -8.6]]) bar
 hedge(-29.5, -9.2, -26.6, -13);
 hedge(-16.6, -13, -14, -9.4);
 hedge(-29.6, 2.2, -29.6, 5);
-hedge(-14, 4.2, -14, 5);
-hedge(-13.6, -6, -13.6, -9.2);
-[[-28, -11.5], [-15, -11.5], [-30.5, -10], [-30, 12], [-6.5, -13], [-16, -25], [-27, -24], [-36, -20],
- [-37, -4], [-37, 11], [-23, -25], [-34, -23], [-8, -24], [-44, -20]].forEach(([x, z], i) => tree(x, z, 0.9 + (i % 3) * 0.2));
+[[-28, -11.5], [-15, -11.5], [-30, 12], [-16, -25], [-27, -24],
+ [-37, -4], [-34, -23], [-8, -24], [-42, -20]].forEach(([x, z], i) => tree(x, z, 0.9 + (i % 3) * 0.2));
 
 /* LA PLAGE, au nord de la place */
-[[-27, "#ff4f8b"], [-23.5, "#ffd21f"], [-17, "#38c8ff"]].forEach(([x, hex]) => {
+[[-27, "#ff4f8b"], [-17, "#38c8ff"]].forEach(([x, hex]) => {
     const lx = x as number;
     parasol(lx, 8.6, hex as string);
     moveWith(lx, 8.4);
@@ -451,9 +441,7 @@ add(ball(0.5), "#ff5a36", sx(-20.5), GROUND + 0.25, sz(7.6), 0, 0.5);
 person(-27.2, -3.6, E, "#38c8ff", "#3a2a20");
 person(-17, 4.6, S, "#ff9d3c", "#10141c");
 person(-19.6, -0.4, W, "#ff4f8b", "#c98a3c");
-person(-20.6, -0.2, E, "#8cff5a", "#5a3418");
 person(-8.2, -5.2, 0, "#c46bff", "#10141c");
-person(-12, 4.8, S, "#ffd21f", "#8a3a20");
 
 /* DEUX LUMIÈRES CHAUDES */
 for (const [x, z] of [[-22, -3], [-9, -1]]) {
