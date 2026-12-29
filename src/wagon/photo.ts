@@ -26,7 +26,6 @@ const ALBUM = [
 ] as const;
 type SubjectId = (typeof ALBUM)[number]["id"];
 
-const FILM       = 20;  // Nombre de photos disponibles
 const MIN_AIM    = 45;  // Tolérance minimale du clic autour du sujet, en pixels
 const PRINT_SIZE = 400; // Définition de la photo, en pixels
 const SHOW_TIME  = 3000;
@@ -46,7 +45,6 @@ export function addPhotoSubject(subject: Subject): void {
     subjects.push(subject);
 }
 
-let film    = FILM;
 let started = false;
 
 /* AFFICHAGE : le carnet, l'éclair, le polaroid et le résultat à l'arrivée */
@@ -68,7 +66,7 @@ let hideTimer = 0;
 
 function refresh(): void {
     const list = ALBUM.map(entry => (taken.has(entry.id) ? "✓ " : "○ ") + entry.name);
-    const text = [`📷 Photos à prendre : ${taken.size}/${ALBUM.length}`, ...list, `Pellicule : ${film}`].join("\n");
+    const text = [`📷 Photos à prendre : ${taken.size}/${ALBUM.length}`, ...list].join("\n");
     if (counter.textContent !== text) counter.textContent = text;
     const summary = `Album : ${taken.size} photo(s) sur ${ALBUM.length}.`;
     if (result.textContent !== summary) result.textContent = summary;
@@ -124,11 +122,6 @@ function isHidden(position: Vector3, radius: number): boolean {
 
 function takePhoto(): void {
     if (!started || taken.size === ALBUM.length || isOnLever()) return;
-    if (film === 0) {
-        showAlert("Plus de pellicule !");
-        return;
-    }
-    film--;
     flash.classList.remove("on");
     void flash.offsetWidth; // Relance l'animation, même sur deux clics rapprochés
     flash.classList.add("on");
