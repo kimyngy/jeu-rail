@@ -149,7 +149,7 @@ add(box(0.4, 0.22, 0.34), dark, 0, FLOOR_HEIGHT + 0.11, -0.16);
 const dashboard = new TransformNode("wagon.dashboard", scene);
 dashboard.parent = body;
 dashboard.position.set(0, FLOOR_HEIGHT + 0.52, 0.72);
-dashboard.rotation.x = -0.55; // Incliné vers le plongeur
+dashboard.rotation.x = 0.55; // Cadrans tournés vers le haut, face au plongeur
 add(box(0.9, 0.34, 0.1), dark, 0, 0, 0, dashboard);
 for (const x of [-0.27, 0.27]) {
     add(cylinder(0.03, 0.22), white, x, 0, -0.06, dashboard).rotation.x = Math.PI / 2;
