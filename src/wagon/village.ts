@@ -439,7 +439,7 @@ hedge(-13.6, -6, -13.6, -9.2);
     moveWith(lx, 8.4);
     for (const side of [-0.9, 0.9]) {
         add(cube(0.7, 0.15, 1.7), "#f4f0e6", lx + side, GROUND + 0.3, 8.4);
-        add(cube(0.7, 0.12, 0.7), "#f4f0e6", lx + side, GROUND + 0.55, 7.55).rotation.x = -0.8;
+        add(cube(0.7, 0.12, 0.7), "#f4f0e6", lx + side, GROUND + 0.55, 7.55).rotation.x = 0.8; // Dossier relevé du côté de la tête
     }
     add(cube(0.8, 0.02, 1.6), hex as string, lx + 0.9, GROUND + 0.4, 8.4, 0, 0.4);
     box(lx, 8.4, 1.3, 1, GROUND, GROUND + 0.6);
