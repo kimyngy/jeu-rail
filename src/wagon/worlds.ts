@@ -251,7 +251,7 @@ function arch(distance: number, rockColor: string, tips: string[], a: number): v
 // La perle géante : son huître s'ouvre quand on approche
 const oysterNode = frame(cave.start + caveLength * 0.47);
 const oysterPosition = toWorld(oysterNode, -5.2, -0.06, 0);
-const oyster = group(oysterPosition, oysterNode.rotation.y - Math.PI / 2); // Ouverte vers les rails
+const oyster = group(oysterPosition, oysterNode.rotation.y + Math.PI / 2); // Ouverte vers les rails
 const lower = part(sphere(3, 20), "#8b6fc0", 0.35, oyster, 0, 0.3, 0);
 lower.scaling.y = 0.3;
 const hinge = group(new Vector3(0, 0.55, -1.35));
@@ -260,6 +260,7 @@ part(sphere(3, 20), "#a98ad8", 0.35, hinge, 0, 0.1, 1.35).scaling.y = 0.3;
 for (let i = 0; i < 5; i++) createShell("world.oysterShell", 0.5, "#d9c2ff", hinge).position.set(-1 + i * 0.5, 0.45, 1.35);
 part(sphere(1.2, 24), "#fdf4ff", 0.8, oyster, 0, 0.95, 0.15);
 addObstacle(oysterPosition.x, oysterPosition.z, 1.4, oysterPosition.y, oysterPosition.y + 2);
+addPhotoSubject({ id: "coquillage", radius: 1.6, range: 25, position: () => oysterPosition.add(new Vector3(0, 1, 0)) });
 let opening = 0;
 animations.push(dt => {
     const near = Vector3.Distance(playerRoot.position, oysterPosition) < 14;
@@ -285,7 +286,6 @@ for (let i = 0; i < 7; i++) {
     });
     part(MeshBuilder.CreateTube("world.lava", { path, radiusFunction: k => 0.35 - k * 0.03, tessellation: 6 }, scene), "#ff7a1f", 0.85, null);
 }
-addPhotoSubject({ id: "volcan", radius: 8, range: 70, position: () => new Vector3(volcano.x, craterY - 4, volcano.z) });
 createBubbles("world.eruption", new Vector3(volcano.x, craterY + 0.5, volcano.z), { rate: 45, size: 0.9, life: 4, speed: 2.2, spread: 1.6 }).start();
 
 /* ===================== 6. LE SANCTUAIRE DE LA BALEINE ===================== */

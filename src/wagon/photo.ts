@@ -17,7 +17,7 @@ const ALBUM = [
     { id: "crabeChapeau", name: "Le crabe à chapeau" },
     { id: "crabeNoeud",   name: "Le crabe à nœud" },
     { id: "meduse",       name: "Une méduse" },
-    { id: "volcan",       name: "Le volcan" },
+    { id: "coquillage",   name: "Le coquillage à perle" },
     { id: "tortue",       name: "Une tortue" },
     { id: "raie",         name: "Une raie" },
     { id: "poisson",      name: "Un poisson" },
