@@ -128,11 +128,11 @@ export const WAGON      = {
     THICKNESS  : 0.05, // Épaisseur des bords
     INITIAL_POS: new Vector3(0, 0, 0),
     START_DISTANCE: 8, // Distance du wagon depuis le début des rails
-    SPEED      : 7.5,  // Vitesse normale
-    SLOW_SPEED : 4.5,  // Vitesse dans les passages à admirer
-    DOWNHILL_BOOST: 5,    // Vitesse ajoutée dans les descentes
+    SPEED      : 5,  // Vitesse normale
+    SLOW_SPEED : 3,  // Vitesse dans les passages à admirer
+    DOWNHILL_BOOST: 3,    // Vitesse ajoutée dans les descentes
     DOWNHILL_SLOPE: 0.07, // Pente à partir de laquelle tout ce bonus s'applique
-    UPHILL_SLOW   : 1.5,  // Vitesse retirée dans les montées
+    UPHILL_SLOW   : 1,  // Vitesse retirée dans les montées
     ACCELERATION : 3,
     BRAKING      : 4,
     BOARD_RANGE  : 2.9, // Distance maximale pour monter
