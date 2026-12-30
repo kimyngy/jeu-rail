@@ -74,7 +74,7 @@ const waterColor   = zones[0].water.clone();
 const waterAmbient = zones[0].ambient.clone();
 let currentZone = zones[0];
 
-const CALM_SEA = Color3.FromHexString("#3f9fc4");
+const CALM_SEA = Color3.FromHexString("#569cb8");
 const grading  = new ColorCurves();
 pipeline.imageProcessing.colorCurvesEnabled = true;
 pipeline.imageProcessing.colorCurves        = grading;
@@ -103,13 +103,13 @@ hooksRenderLoop.set("sea.ambience", (dt: number) => {
     scene.clearColor.set(scene.fogColor.r, scene.fogColor.g, scene.fogColor.b, 1);
     light.intensity = Scalar.Lerp(ATMOSPHERE.AMBIENT_INTENSITY, SEA.AMBIENT_INTENSITY, depth);
     sun.intensity   = Scalar.Lerp(ATMOSPHERE.SUN_INTENSITY, SEA.SUN_INTENSITY, depth);
-    // À l'air libre, des couleurs mates et vives ; sous l'eau, les couleurs restent vives
+    // À l'air libre, des couleurs mates et douces ; sous l'eau, les couleurs restent vives
     const above = depth < 0.5;
     const tone  = above ? ImageProcessingConfiguration.TONEMAPPING_STANDARD : ImageProcessingConfiguration.TONEMAPPING_ACES;
     if (pipeline.imageProcessing.toneMappingType !== tone) pipeline.imageProcessing.toneMappingType = tone;
-    grading.globalSaturation          = Scalar.Lerp(60, 35, depth);
-    pipeline.imageProcessing.exposure = Scalar.Lerp(0.82, ATMOSPHERE.EXPOSURE, depth);
-    pipeline.imageProcessing.contrast = Scalar.Lerp(1.6, ATMOSPHERE.CONTRAST, depth);
+    grading.globalSaturation          = 10;
+    pipeline.imageProcessing.exposure = Scalar.Lerp(0.86, ATMOSPHERE.EXPOSURE, depth);
+    pipeline.imageProcessing.contrast = Scalar.Lerp(1.45, ATMOSPHERE.CONTRAST, depth);
     pipeline.bloomWeight              = Scalar.Lerp(0.12, ATMOSPHERE.BLOOM_WEIGHT, depth);
     Color3.LerpToRef(CALM_SEA, SEA.SURFACE_COLOR, depth, water.diffuseColor);
     water.diffuseColor.scaleToRef(0.25, water.emissiveColor);
