@@ -12,4 +12,5 @@ npm run dev
 ## Crédits
 
 - Œuf animé : « Crate - Container - The Egg » par re1monsen (Sketchfab), licence CC-BY 4.0.
+- Baleine animée : « Low poly animated Cartoon Whale » par Blue Colossus Studio (Sketchfab), licence CC-BY 4.0.
 - Textures de métal (`public/textures/iron`) : fournies par le cours.

@@ -22,6 +22,7 @@ import "./wagon/camera_follow.ts";
 import "./wagon/decor.ts";
 import "./wagon/creatures.ts";
 import "./wagon/whale.ts";
+import "./wagon/whale_end.ts";
 import "./wagon/worlds.ts";
 import "./wagon/quay.ts";
 import "./wagon/textures.ts";

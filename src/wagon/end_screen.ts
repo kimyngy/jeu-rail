@@ -8,7 +8,7 @@ panel.hidden = true;
 panel.innerHTML = `
     <div>
         <h1>Tu as rejoint la baleine !</h1>
-        <p>Elle et son petit sont ravis de te voir.</p>
+        <p>La grande baleine est ravie de te voir.</p>
         <button data-action="restart">Recommencer</button>
         <button data-action="explore">Continuer à explorer</button>
     </div>`;
@@ -24,5 +24,5 @@ panel.addEventListener("click", event => {
 });
 
 export function showEndScreen(): void {
-    setTimeout(() => panel.hidden = false, 2000); // Le temps de regarder autour de soi
+    setTimeout(() => panel.hidden = false, 6000); // Le temps d'admirer la baleine
 }

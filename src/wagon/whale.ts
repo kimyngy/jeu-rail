@@ -81,6 +81,12 @@ calf.scaling.setAll(0.34);
 
 addPhotoSubject({ id: "baleine", radius: 8, range: 90, position: () => whaleRoot.position, visible: () => whaleRoot.isEnabled() });
 
+// À la rencontre finale, la grande baleine animée prend sa place (whale_end.ts)
+let replaced = false;
+export function hideDistantWhale(): void {
+    replaced = true;
+}
+
 // Elle décrit lentement une grande ellipse
 const meeting = getTrackPoint(trackLength).add(new Vector3(-8, 7, 26)); // Près du bout des rails
 let approach = 0;
@@ -107,7 +113,7 @@ hooksRenderLoop.set("whale.swim", (dt: number) => {
 
     // Invisible tant qu'on n'a pas franchi la paroi
     const camera = scene.activeCamera;
-    const visible = !!camera && camera.globalPosition.z > DOOR.INITIAL_POS.z - 2 && camera.globalPosition.y < SEA.LEVEL;
+    const visible = !replaced && !!camera && camera.globalPosition.z > DOOR.INITIAL_POS.z - 2 && camera.globalPosition.y < SEA.LEVEL;
     if (whaleRoot.isEnabled() !== visible) {
         whaleRoot.setEnabled(visible);
         if (visible) spout.start();

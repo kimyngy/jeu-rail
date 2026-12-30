@@ -219,3 +219,10 @@ html, body {
   font: 700 17px ui-rounded, system-ui, sans-serif;
   cursor: pointer;
 }
+
+/* Le message de fin reste en bas : la baleine est visible au-dessus */
+#end {
+  align-items: flex-end;
+  padding-bottom: 4vh;
+  background: transparent;
+}
