@@ -6,24 +6,24 @@ import { getTrackPoint, getTrackTangent, trackLength } from "./track.ts";
 import { ride } from "./wagon_state.ts";
 import { hideDistantWhale } from "./whale.ts";
 import { addPhotoSubject } from "./photo.ts";
-import { cameraPivot } from "./player.ts";
+import { cameraPivot, playerRoot } from "./player.ts";
 
 /*
     La rencontre finale : une grande baleine nage à la rencontre du joueur au bout des rails.
     Modèle : "Low poly animated Cartoon Whale" par Blue Colossus Studio (Sketchfab), licence CC-BY 4.0.
  */
 
-const SCALE    = 29;  // Le modèle mesure moins d'un mètre
-const START_AT = 60;  // Distance restante à partir de laquelle elle arrive
+const SCALE    = 28;  // Le modèle mesure moins d'un mètre
 const DURATION = 9;   // Secondes pour arriver
+const HEAD_YAW = Math.PI;   // Correction pour que la tête regarde vers le joueur
 
 const end     = getTrackPoint(trackLength);
 const forward = getTrackTangent(trackLength).multiplyByFloats(1, 0, 1).normalize();
 // Elle vient du large, droit devant, et s'arrête juste après la fin des rails
-const meeting = end.add(forward.scale(28)).add(new Vector3(0, 0.8, 0));
-const origin  = end.add(forward.scale(95)).add(new Vector3(0, 0.8, 0));
-// Tournée vers le joueur, de trois quarts pour qu'on la voie bien
-const facing  = Math.atan2(-forward.x, -forward.z) + 0.6;
+const meeting = end.add(forward.scale(26)).add(new Vector3(0, 1.5, 0));
+const origin  = end.add(forward.scale(150)).add(new Vector3(0, 1.5, 0));
+// Tournée vers le joueur, bien de face
+const facing  = Math.atan2(-forward.x, -forward.z) + HEAD_YAW;
 
 const root = new TransformNode("whaleEnd.root", scene);
 root.position.copyFrom(origin);
@@ -61,7 +61,8 @@ addPhotoSubject({
 let progress = 0;
 let time     = 0;
 hooksRenderLoop.set("whaleEnd.arrive", (dt: number) => {
-    if (!swim || (ride.distance < trackLength - START_AT && progress === 0)) return;
+    // Elle part quand le joueur est au bout des rails : il ne peut pas la manquer
+    if (!swim || (ride.distance < trackLength - 0.5 && progress === 0)) return;
     if (progress === 0) {
         root.setEnabled(true);
         hideDistantWhale();
@@ -70,11 +71,19 @@ hooksRenderLoop.set("whaleEnd.arrive", (dt: number) => {
     time += dt;
     const before = progress;
     progress = Math.min(progress + dt / DURATION, 1);
-    const eased = 1 - (1 - progress) ** 3; // Elle ralentit en arrivant
+    const eased = 1 - (1 - progress) ** 2; // Elle ralentit en arrivant
     Vector3.LerpToRef(origin, meeting, eased, root.position);
     root.position.y += Math.sin(time * 0.8) * 0.5;
-    // La caméra se relève doucement pour la voir en entier (le joueur reste libre ensuite)
-    if (before < 1) cameraPivot.rotation.x += (-0.1 - cameraPivot.rotation.x) * Math.min(dt * 1.5, 1);
+    // Tout près, elle tourne un peu la tête : on voit alors son œil et son sourire
+    const turnHead = Math.max((progress - 0.7) / 0.3, 0);
+    root.rotation.y = facing + 0.6 * turnHead * turnHead * (3 - 2 * turnHead);
+    // Pendant qu'elle arrive, le regard se tourne vers elle (le joueur reste libre ensuite)
+    if (before < 1) {
+        const turn = Math.atan2(meeting.x - playerRoot.position.x, meeting.z - playerRoot.position.z) - playerRoot.rotation.y;
+        const blend = Math.min(dt * 2.5, 1);
+        playerRoot.rotation.y += Math.atan2(Math.sin(turn), Math.cos(turn)) * blend;
+        cameraPivot.rotation.x += (-0.1 - cameraPivot.rotation.x) * blend;
+    }
     // Arrivée : elle reste près du joueur en se laissant flotter
     if (before < 1 && progress === 1 && idle) {
         swim.stop();

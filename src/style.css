@@ -226,3 +226,15 @@ html, body {
   padding-bottom: 4vh;
   background: transparent;
 }
+
+/* Un message compact, pour laisser voir la baleine */
+#end > div {
+  padding: 10px 28px;
+}
+#end h1 {
+  margin: 6px 0;
+  font-size: 24px;
+}
+#end p {
+  margin: 6px 0;
+}
