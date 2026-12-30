@@ -5,7 +5,7 @@ import { hooksRenderLoop } from "./controls/refresh.ts";
 import { paint } from "./paint.ts";
 import { addPhotoSubject } from "./photo.ts";
 import { createBubbles } from "./particles.ts";
-import { getTrackPoint, trackLength } from "./track.ts";
+import { getTrackPoint, getTrackTangent, trackLength } from "./track.ts";
 import { ride } from "./wagon_state.ts";
 
 /*
@@ -81,14 +81,12 @@ calf.scaling.setAll(0.34);
 
 addPhotoSubject({ id: "baleine", radius: 8, range: 90, position: () => whaleRoot.position, visible: () => whaleRoot.isEnabled() });
 
-// À la rencontre finale, la grande baleine animée prend sa place (whale_end.ts)
-let replaced = false;
-export function hideDistantWhale(): void {
-    replaced = true;
-}
-
 // Elle décrit lentement une grande ellipse
-const meeting = getTrackPoint(trackLength).add(new Vector3(-8, 7, 26)); // Près du bout des rails
+// À la rencontre, la mère et son petit se placent devant, à droite de la grande baleine
+const ahead   = getTrackTangent(trackLength).multiplyByFloats(1, 0, 1).normalize();
+const right   = new Vector3(ahead.z, 0, -ahead.x);
+const meeting = getTrackPoint(trackLength).add(ahead.scale(46)).add(right.scale(22)).add(new Vector3(0, 9, 0));
+const profile = Math.atan2(-right.x, -right.z); // De profil, tournées vers le centre
 let approach = 0;
 let time = 0;
 hooksRenderLoop.set("whale.swim", (dt: number) => {
@@ -107,13 +105,13 @@ hooksRenderLoop.set("whale.swim", (dt: number) => {
     if (approach > 0) {
         const t = approach * approach * (3 - 2 * approach);
         Vector3.LerpToRef(whaleRoot.position, meeting.add(new Vector3(0, Math.sin(time * 0.6) * 0.5, 0)), t, whaleRoot.position);
-        const turn = Math.atan2(Math.sin(Math.PI / 2 - whaleRoot.rotation.y), Math.cos(Math.PI / 2 - whaleRoot.rotation.y));
+        const turn = Math.atan2(Math.sin(profile - whaleRoot.rotation.y), Math.cos(profile - whaleRoot.rotation.y));
         whaleRoot.rotation.y += turn * t;
     }
 
     // Invisible tant qu'on n'a pas franchi la paroi
     const camera = scene.activeCamera;
-    const visible = !replaced && !!camera && camera.globalPosition.z > DOOR.INITIAL_POS.z - 2 && camera.globalPosition.y < SEA.LEVEL;
+    const visible = !!camera && camera.globalPosition.z > DOOR.INITIAL_POS.z - 2 && camera.globalPosition.y < SEA.LEVEL;
     if (whaleRoot.isEnabled() !== visible) {
         whaleRoot.setEnabled(visible);
         if (visible) spout.start();

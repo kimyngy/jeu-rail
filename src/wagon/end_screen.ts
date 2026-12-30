@@ -24,5 +24,5 @@ panel.addEventListener("click", event => {
 });
 
 export function showEndScreen(): void {
-    setTimeout(() => panel.hidden = false, 11000); // Le temps d'admirer la baleine
+    setTimeout(() => panel.hidden = false, 6000); // Le temps d'admirer la baleine
 }

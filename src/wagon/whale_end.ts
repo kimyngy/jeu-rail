@@ -4,9 +4,8 @@ import { scene } from "./base.ts";
 import { hooksRenderLoop } from "./controls/refresh.ts";
 import { getTrackPoint, getTrackTangent, trackLength } from "./track.ts";
 import { ride } from "./wagon_state.ts";
-import { hideDistantWhale } from "./whale.ts";
 import { addPhotoSubject } from "./photo.ts";
-import { cameraPivot, playerRoot } from "./player.ts";
+import { cameraPivot, playerOnBoard, playerRoot } from "./player.ts";
 
 /*
     La rencontre finale : une grande baleine nage à la rencontre du joueur au bout des rails.
@@ -14,7 +13,8 @@ import { cameraPivot, playerRoot } from "./player.ts";
  */
 
 const SCALE    = 28;  // Le modèle mesure moins d'un mètre
-const DURATION = 9;   // Secondes pour arriver
+const START_AT = 75;  // Distance restante à partir de laquelle elle arrive : on la voit venir
+const DURATION = 10;  // Secondes pour arriver
 const HEAD_YAW = Math.PI;   // Correction pour que la tête regarde vers le joueur
 
 const end     = getTrackPoint(trackLength);
@@ -60,12 +60,11 @@ addPhotoSubject({
 
 let progress = 0;
 let time     = 0;
+let lookTime = 0; // Temps passé à tourner le regard vers elle, une fois arrivé
 hooksRenderLoop.set("whaleEnd.arrive", (dt: number) => {
-    // Elle part quand le joueur est au bout des rails : il ne peut pas la manquer
-    if (!swim || (ride.distance < trackLength - 0.5 && progress === 0)) return;
+    if (!swim || (ride.distance < trackLength - START_AT && progress === 0)) return;
     if (progress === 0) {
         root.setEnabled(true);
-        hideDistantWhale();
         swim.start(true);
     }
     time += dt;
@@ -77,11 +76,14 @@ hooksRenderLoop.set("whaleEnd.arrive", (dt: number) => {
     // Tout près, elle tourne un peu la tête : on voit alors son œil et son sourire
     const turnHead = Math.max((progress - 0.7) / 0.3, 0);
     root.rotation.y = facing + 0.35 * turnHead * turnHead * (3 - 2 * turnHead);
-    // Pendant qu'elle arrive, le regard se tourne vers elle (le joueur reste libre ensuite)
-    if (before < 1) {
+    // Le regard se relève pour la voir venir
+    const blend = Math.min(dt * 1.5, 1);
+    if (before < 1) cameraPivot.rotation.x += (-0.02 - cameraPivot.rotation.x) * blend;
+    // Au bout des rails, le plongeur descend : on le tourne vers elle (il reste libre ensuite)
+    if (!playerOnBoard && ride.distance >= trackLength - 0.5 && lookTime < 2) {
+        lookTime += dt;
         const turn = Math.atan2(meeting.x - playerRoot.position.x, meeting.z - playerRoot.position.z) - playerRoot.rotation.y;
-        const blend = Math.min(dt * 2.5, 1);
-        playerRoot.rotation.y += Math.atan2(Math.sin(turn), Math.cos(turn)) * blend;
+        playerRoot.rotation.y += Math.atan2(Math.sin(turn), Math.cos(turn)) * Math.min(dt * 2.5, 1);
         cameraPivot.rotation.x += (-0.1 - cameraPivot.rotation.x) * blend;
     }
     // Arrivée : elle reste près du joueur en se laissant flotter
