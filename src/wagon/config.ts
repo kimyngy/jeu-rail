@@ -235,8 +235,8 @@ export const ATMOSPHERE = {
     FOG_COLOR    : Color3.FromHexString("#d8d3c8"), // Proche de la couleur de l'horizon
     FOG_DENSITY  : 0.0016,
     // Post-traitement
-    EXPOSURE       : 1,
-    CONTRAST       : 1.1,
+    EXPOSURE       : 1.02,
+    CONTRAST       : 1.3,
     BLOOM_THRESHOLD: 0.85,
     BLOOM_WEIGHT   : 0.4,
     BLOOM_KERNEL   : 64,

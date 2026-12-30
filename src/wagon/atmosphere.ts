@@ -76,7 +76,7 @@ pipeline.fxaaEnabled = true;
 // Tone mapping : ramène les valeurs lumineuses (> 1) dans l'écran avec la courbe d'Unreal
 pipeline.imageProcessingEnabled = true;
 pipeline.imageProcessing.toneMappingEnabled = true;
-pipeline.imageProcessing.toneMappingType    = ImageProcessingConfiguration.TONEMAPPING_ACES;
+pipeline.imageProcessing.toneMappingType    = ImageProcessingConfiguration.TONEMAPPING_STANDARD; // Le même partout : en changer en route fait saccader
 pipeline.imageProcessing.exposure           = EXPOSURE;
 pipeline.imageProcessing.contrast           = CONTRAST;
 // Bloom : halo autour des zones très lumineuses (soleil, étincelles)

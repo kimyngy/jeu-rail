@@ -1,4 +1,4 @@
-import { ColorCurves, Color3, ImageProcessingConfiguration, DynamicTexture, MeshBuilder, Scalar, StandardMaterial, Texture } from "@babylonjs/core";
+import { ColorCurves, Color3, DynamicTexture, MeshBuilder, Scalar, StandardMaterial, Texture } from "@babylonjs/core";
 import { scene, light } from "./base.ts";
 import { ATMOSPHERE, SEA } from "./config.ts";
 import { pipeline, sky, sun, sunDisk } from "./atmosphere.ts";
@@ -104,9 +104,6 @@ hooksRenderLoop.set("sea.ambience", (dt: number) => {
     light.intensity = Scalar.Lerp(ATMOSPHERE.AMBIENT_INTENSITY, SEA.AMBIENT_INTENSITY, depth);
     sun.intensity   = Scalar.Lerp(ATMOSPHERE.SUN_INTENSITY, SEA.SUN_INTENSITY, depth);
     // À l'air libre, des couleurs mates et douces ; sous l'eau, les couleurs restent vives
-    const above = depth < 0.5;
-    const tone  = above ? ImageProcessingConfiguration.TONEMAPPING_STANDARD : ImageProcessingConfiguration.TONEMAPPING_ACES;
-    if (pipeline.imageProcessing.toneMappingType !== tone) pipeline.imageProcessing.toneMappingType = tone;
     grading.globalSaturation          = 10;
     pipeline.imageProcessing.exposure = Scalar.Lerp(0.86, ATMOSPHERE.EXPOSURE, depth);
     pipeline.imageProcessing.contrast = Scalar.Lerp(1.45, ATMOSPHERE.CONTRAST, depth);
