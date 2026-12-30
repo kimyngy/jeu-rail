@@ -17,12 +17,12 @@ const ALBUM = [
     { id: "crabeChapeau", name: "Le crabe à chapeau" },
     { id: "crabeNoeud",   name: "Le crabe à nœud" },
     { id: "meduse",       name: "Une méduse" },
-    { id: "coquillage",   name: "Le coquillage à perle" },
     { id: "tortue",       name: "Une tortue" },
     { id: "raie",         name: "Une raie" },
     { id: "poisson",      name: "Un poisson" },
-    { id: "etoile",       name: "Une étoile de mer" },
     { id: "baleine",      name: "La baleine" },
+    { id: "coquillage",   name: "Le coquillage à perle" },
+    { id: "etoile",       name: "Une étoile de mer" },
 ] as const;
 type SubjectId = (typeof ALBUM)[number]["id"];
 
@@ -51,6 +51,10 @@ let started = false;
 const counter = document.createElement("div");
 counter.id = "album";
 counter.hidden = true;
+const checklist = document.createElement("div");
+const help = document.createElement("small");
+help.textContent = "Clic : photo · P : album";
+counter.append(checklist, help);
 const flash = document.createElement("div");
 flash.id = "flash";
 const polaroid = document.createElement("div");
@@ -67,10 +71,44 @@ let hideTimer = 0;
 function refresh(): void {
     const list = ALBUM.map(entry => (taken.has(entry.id) ? "✓ " : "○ ") + entry.name);
     const text = [`📷 Photos à prendre : ${taken.size}/${ALBUM.length}`, ...list].join("\n");
-    if (counter.textContent !== text) counter.textContent = text;
+    if (checklist.textContent !== text) checklist.textContent = text;
     const summary = `Album : ${taken.size} photo(s) sur ${ALBUM.length}.`;
     if (result.textContent !== summary) result.textContent = summary;
 }
+
+/* L'ALBUM SOUVENIR : touche P, une case par photo de la liste */
+const photos = new Map<SubjectId, string>(); // Dernière image prise de chaque sujet
+const gallery = document.createElement("div");
+gallery.id = "gallery";
+gallery.hidden = true;
+gallery.innerHTML = `<div><h1>Mon album souvenir</h1><div class="cards"></div><button>Fermer</button></div>`;
+document.body.append(gallery);
+
+function showGallery(visible: boolean): void {
+    gallery.hidden = !visible;
+    if (!visible) {
+        document.querySelector<HTMLCanvasElement>("#renderCanvas")?.focus();
+        return;
+    }
+    gallery.querySelector(".cards")!.replaceChildren(...ALBUM.map(entry => {
+        const card  = document.createElement("figure");
+        const image = photos.get(entry.id);
+        const frame = document.createElement(image ? "img" : "span");
+        if (image) (frame as HTMLImageElement).src = image;
+        else frame.textContent = "?";
+        const caption = document.createElement("figcaption");
+        const name    = entry.name.replace(/^(Une?|Le|La) /, "");
+        caption.textContent = name[0].toUpperCase() + name.slice(1);
+        card.append(frame, caption);
+        return card;
+    }));
+}
+gallery.querySelector("button")!.addEventListener("click", () => showGallery(false));
+window.addEventListener("keydown", event => {
+    if (event.repeat) return;
+    if (event.code === "KeyP") showGallery(!!gallery.hidden);
+    else if (event.code === "Escape" && !gallery.hidden) showGallery(false);
+});
 
 // Position à l'écran et taille apparente (pixels), ou null si le sujet est derrière la caméra
 function onScreen(position: Vector3, radius: number): { x: number; y: number; size: number } | null {
@@ -84,7 +122,7 @@ function onScreen(position: Vector3, radius: number): { x: number; y: number; si
 }
 
 // Découpe la scène autour du sujet et affiche le polaroid
-function develop(x: number, y: number, size: number): void {
+function develop(id: SubjectId, x: number, y: number, size: number): void {
     // Juste après le rendu, l'image de la scène est encore disponible
     scene.onAfterRenderObservable.addOnce(() => {
         const canvas = scene.getEngine().getRenderingCanvas()!;
@@ -93,6 +131,8 @@ function develop(x: number, y: number, size: number): void {
         const left   = Math.min(Math.max(x - side / 2, 0), canvas.clientWidth - side);
         const top    = Math.min(Math.max(y - side / 2, 0), canvas.clientHeight - side);
         print.getContext("2d")!.drawImage(canvas, left * scale, top * scale, side * scale, side * scale, 0, 0, PRINT_SIZE, PRINT_SIZE);
+        photos.set(id, print.toDataURL("image/jpeg", 0.9));
+        if (!gallery.hidden) showGallery(true);
         polaroid.hidden = true;
         void polaroid.offsetWidth; // Relance l'animation
         polaroid.hidden = false;
@@ -143,7 +183,7 @@ function takePhoto(): void {
         showAlert("Raté !");
         return;
     }
-    develop(best.x, best.y, best.size);
+    develop(best.id, best.x, best.y, best.size);
     taken.add(best.id);
     if (taken.size === ALBUM.length) showAlert("Bravo, ton album est complet !", 4);
 }

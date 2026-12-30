@@ -149,3 +149,73 @@ html, body {
   color: #fff;
   font-family: ui-rounded, "Trebuchet MS", system-ui, sans-serif;
 }
+
+/* La ligne d'aide sous la liste des photos */
+#album small {
+  display: block;
+  margin-top: 4px;
+  font-size: 13px;
+  opacity: 0.8;
+}
+/* L'album souvenir */
+#gallery {
+  position: fixed;
+  inset: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(4, 24, 40, 0.45);
+  font-family: ui-rounded, system-ui, sans-serif;
+  text-align: center;
+  color: #27356b;
+}
+#gallery[hidden] {
+  display: none;
+}
+#gallery > div {
+  width: min(950px, 94vw);
+  max-height: 94vh;
+  overflow: auto;
+  padding: 20px 30px;
+  border-radius: 30px;
+  background: #fff1c9;
+}
+#gallery h1 {
+  margin: 4px 0 14px;
+}
+#gallery .cards {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 12px;
+}
+#gallery figure {
+  margin: 0;
+  padding: 7px 7px 6px;
+  background: #fff;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.18);
+  font-size: 14px;
+}
+#gallery figure img,
+#gallery figure span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  aspect-ratio: 1;
+  background: #dfe7ee;
+  font-size: 36px;
+}
+#gallery figcaption {
+  margin-top: 4px;
+}
+#gallery button {
+  margin-top: 18px;
+  padding: 11px 28px;
+  border: 0;
+  border-radius: 999px;
+  background: #27356b;
+  color: #fff;
+  font: 700 17px ui-rounded, system-ui, sans-serif;
+  cursor: pointer;
+}
