@@ -113,7 +113,11 @@ hooksRenderLoop.set("sea.ambience", (dt: number) => {
     waves.level = Scalar.Lerp(SEA.WAVE_STRENGTH * 0.4, SEA.WAVE_STRENGTH, depth);
     // Vue d'en haut, la mer cache presque le fond et se dessine par-dessus les méduses ;
     // vue d'en dessous, elle reste claire et se dessine derrière elles
-    water.alpha        = Scalar.Lerp(SEA.SURFACE_ALPHA_ABOVE, SEA.SURFACE_ALPHA, depth);
+    // Quand le plongeur s'enfonce alors que la caméra est encore à l'air, la surface devient
+    // transparente : on ne le perd jamais de vue
+    const sunk  = Scalar.Clamp((SEA.LEVEL + 1 - playerRoot.position.y) / 1.5, 0, 1);
+    const above = Scalar.Lerp(SEA.SURFACE_ALPHA_ABOVE, 0.3, sunk);
+    water.alpha        = Scalar.Lerp(above, SEA.SURFACE_ALPHA, depth);
     surface.alphaIndex = depth < 0.5 ? 2 : 0; // Les méduses sont à 1 (creatures.ts)
     // Le ciel et le soleil ne se voient pas depuis le fond
     sky.setEnabled(depth < 0.5);
