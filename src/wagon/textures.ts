@@ -68,8 +68,8 @@ const sandWave = noise(4, 4, 11), sandGrain = noise(128, 128, 23);
 const sand = procedural("sand", (u, v) => {
     const ripple = 0.5 + 0.5 * Math.sin(Math.PI * 2 * (v * 7 + sandWave(u, v) * 1.6));
     const grain = sandGrain(u, v);
-    return { height: ripple * 0.35 + grain * 0.15, shade: 0.88 + ripple * 0.05 + grain * 0.1 };
-}, 1);
+    return { height: ripple * 0.35 + grain * 0.15, shade: 0.95 + ripple * 0.02 + grain * 0.03 };
+}, 0.4);
 
 /* ROCHE : des bosses et des fissures */
 const big = noise(5, 5, 31), medium = noise(14, 14, 47), fine = noise(64, 64, 59), split = noise(7, 7, 71);
@@ -84,38 +84,12 @@ const bend = noise(3, 6, 83), fibre = noise(8, 128, 97);
 const wood = procedural("wood", (u, v) => {
     const line = 0.5 + 0.5 * Math.sin(Math.PI * 2 * (v * 8 + bend(u, v) * 0.7));
     const grain = fibre(u, v);
-    return { height: line * 0.4 + grain * 0.4, shade: 0.55 + line * 0.3 + grain * 0.3 };
-}, 2);
+    return { height: line * 0.4 + grain * 0.4, shade: 0.84 + line * 0.1 + grain * 0.06 };
+}, 0.8);
 
-/* HERBE : des taches douces et de petites pointes */
-const patch = noise(6, 6, 131);
-const grass = procedural("grass", (u, v) => {
-    const row = v * 8, column = u * 8 + (Math.floor(row) % 2) * 0.5;
-    const x = column % 1 - 0.5, y = row % 1 - 0.5;
-    const tuft = y > -0.2 && y < 0.18 && Math.abs(x) < (0.18 - y) * 0.45 ? 1 : 0;
-    return { height: 0, shade: 0.9 + patch(u, v) * 0.1 - tuft * 0.09 };
-}, 1);
-
-/* BARDAGE : de larges lames horizontales, pour les murs */
-const siding = procedural("siding", (_, v) => {
-    const row = v * 6 % 1;
-    const gap = row < 0.07 ? 1 : 0;
-    return { height: gap ? 0 : 0.3 + row * 0.2, shade: gap ? 0.82 : 0.95 + row * 0.05 };
-}, 2);
-
-/* TUILES : des écailles rondes décalées d'un rang à l'autre */
-const scales = procedural("scales", (u, v) => {
-    const row = Math.floor(v * 6), x = (u * 6 + (row % 2) * 0.5) % 1 - 0.5, y = v * 6 % 1;
-    const inside = Math.hypot(x, y * 0.55) < 0.5 ? 1 : 0;
-    return { height: inside * (1 - y) * 0.6, shade: inside ? 1 - y * 0.16 : 0.74 };
-}, 2.5);
-
-/* GALETS : de petits cailloux ronds semés sur les chemins */
-const stones = noise(12, 12, 151), stoneTone = noise(48, 48, 163);
-const pebbles = procedural("pebbles", (u, v) => {
-    const spot = stones(u, v) > 0.68 ? 1 : 0;
-    return { height: spot * 0.1, shade: 0.94 + stoneTone(u, v) * 0.04 + spot * 0.04 };
-}, 1);
+/* HERBE : de grandes taches très douces */
+const patch = noise(6, 6, 131), speck = noise(48, 48, 137);
+const grass = procedural("grass", (u, v) => ({ height: 0, shade: 0.91 + patch(u, v) * 0.07 + speck(u, v) * 0.02 }), 1);
 
 // Coordonnées de texture en mètres, projetées selon l'orientation de chaque face : rien n'est étiré
 function worldUV(mesh: AbstractMesh, scale = 1): void {
@@ -153,14 +127,11 @@ function applyPastel(hex: string, texture: ReturnType<typeof procedural>, tile: 
     const material = scene.getMaterialByName(`paint.${hex}.-1`) as StandardMaterial | null;
     if (!material) return;
     const color = material.diffuseColor.scale(2);
-    material.diffuseColor  = color.scale(0.72);
-    material.emissiveColor = color.scale(0.22);
+    material.diffuseColor  = color.scale(0.6);
+    material.emissiveColor = color.scale(0.3);
     apply(material.name, texture, tile);
 }
-for (const hex of ["#f2c98a", "#b9e2c8", "#f7c3cc", "#bfdcef", "#f8cba8", "#dcc9ee", "#f6d99a"]) applyPastel(hex, siding, 3);
-for (const hex of ["#d9705f", "#5b93b8", "#e0925a", "#6aa884", "#9a79b5"]) applyPastel(hex, scales, 2.4);
-applyPastel("#e2c99c", pebbles, 2.5);
-applyPastel("#abdb8a", grass, 6);
+applyPastel("#abdb8a", grass, 9);
 apply("ground.sand", sand, 5);
 apply("ground.seabed", sand, 14);
 apply("wall.rock", rock, 7);

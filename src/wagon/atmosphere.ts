@@ -16,12 +16,12 @@ const {
 // Texture : un dégradé vertical dessiné dans un canvas (comme pour les particules)
 const skyTexture = new DynamicTexture("atmosphere.skyTexture", { width: 4, height: 512 }, scene);
 const skyCtx     = skyTexture.getContext();
-const skyGradient = skyCtx.createLinearGradient(0, 0, 0, 512);
-// Le haut de l'image est le zénith. La moitié basse est le sol, qui reste caché par le décor
+const skyGradient = skyCtx.createLinearGradient(0, 512, 0, 0);
+// La sphère lit l'image à l'envers : le zénith est en bas, la moitié du haut reste cachée sous le sol
 skyGradient.addColorStop(0, SKY_COLORS[0]);
-skyGradient.addColorStop(0.15, SKY_COLORS[1]);
-skyGradient.addColorStop(0.3, SKY_COLORS[2]);
-skyGradient.addColorStop(0.42, SKY_COLORS[3]);
+skyGradient.addColorStop(0.2, SKY_COLORS[1]);
+skyGradient.addColorStop(0.35, SKY_COLORS[2]);
+skyGradient.addColorStop(0.44, SKY_COLORS[3]);
 skyGradient.addColorStop(0.5, SKY_COLORS[4]);
 skyGradient.addColorStop(0.5, FOG_COLOR.toHexString());
 skyGradient.addColorStop(1, FOG_COLOR.toHexString());

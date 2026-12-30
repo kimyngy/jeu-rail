@@ -13,9 +13,9 @@ export function sign(text: string, width: number, position: Vector3, yaw: number
             ctx.roundRect(margin, margin, 1024 - margin * 2, 256 - margin * 2, radius);
             ctx.fill();
         };
-        panelShape(0, 70, "#b5553c");
-        panelShape(26, 48, "#fff4da");
-        ctx.fillStyle = "#3f3a6b";
+        panelShape(0, 70, "#e0764c");
+        panelShape(26, 48, "#fdf3e3");
+        ctx.fillStyle = "#2b3a66";
         ctx.textAlign = "center";
         ctx.textBaseline = "middle";
         ctx.font = "bold 100px ui-rounded, 'Trebuchet MS', system-ui, sans-serif";

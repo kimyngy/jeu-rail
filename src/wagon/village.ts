@@ -219,7 +219,7 @@ function path(points: [number, number][]): void {
         if (i % 2 !== 0) return;
         paths.push(p);
         const size = 1.9 + random() * 0.6;
-        add(tube(1, 1, 1, 20), "#e2c99c", p.x + (random() - 0.5) * 0.3, GROUND + 0.026 + random() * 0.002, p.z + (random() - 0.5) * 0.3, random() * 3, -1)
+        add(tube(1, 1, 1, 20), "#c4966c", p.x + (random() - 0.5) * 0.3, GROUND + 0.026 + random() * 0.002, p.z + (random() - 0.5) * 0.3, random() * 3, -1)
             .scaling.set(size, 0.012, size * (0.85 + random() * 0.2));
     });
 }
