@@ -92,7 +92,7 @@ for (let z = -7; z <= 5; z += 0.6) {
 const [first, last] = [-5, 4].map(z => post(toWorld(quay, 4.6, -0.06, z), 5));
 garland(first, last, 5);
 // Deux panneaux sur pieds, de part et d'autre de la navette
-for (const [text, z] of [["EMBARQUEMENT", 4], ["CORAIL EXPRESS", -4]] as const) {
+for (const [text, z] of [["Embarquement", 4], ["Corail Express", -4]] as const) {
     const base = toWorld(quay, -4.6, 0, z);
     for (const side of [-1.1, 1.1]) post(base.add(new Vector3(0, -0.06, side)), 2.2);
     sign(text, 3, base.add(new Vector3(0, 2.4, 0)), -Math.PI / 2);
@@ -101,7 +101,7 @@ lamp(toWorld(quay, -3, 3, 0), "#ffb46b", 0.45);
 lamp(toWorld(quay, 3, 3, 2), "#ff6fae", 0.4);
 
 // L'enseigne de l'hôtel, au-dessus de sa porte
-sign("HÔTEL CORAIL", 3.6, new Vector3(HOTEL.X, HOTEL.FLOOR + HOTEL.HEIGHT - 0.35, HOTEL.Z + HOTEL.HALF_DEPTH + 0.95), 0);
+sign("Hôtel Corail", 3.6, new Vector3(HOTEL.X, HOTEL.FLOOR + HOTEL.HEIGHT - 0.35, HOTEL.Z + HOTEL.HALF_DEPTH + 0.95), 0);
 
 /* LUMIÈRES DU SANCTUAIRE */
 const lagoon = zoneById("lagon");

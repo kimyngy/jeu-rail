@@ -1,7 +1,7 @@
-import { Color3, DynamicTexture, MeshBuilder, Scalar, StandardMaterial, Texture } from "@babylonjs/core";
+import { ColorCurves, Color3, DynamicTexture, MeshBuilder, Scalar, StandardMaterial, Texture } from "@babylonjs/core";
 import { scene, light } from "./base.ts";
 import { ATMOSPHERE, SEA } from "./config.ts";
-import { sky, sun, sunDisk } from "./atmosphere.ts";
+import { pipeline, sky, sun, sunDisk } from "./atmosphere.ts";
 import { hooksRenderLoop } from "./controls/refresh.ts";
 import { playerRoot } from "./player.ts";
 import { getDistanceNear } from "./track.ts";
@@ -74,6 +74,10 @@ const waterColor   = zones[0].water.clone();
 const waterAmbient = zones[0].ambient.clone();
 let currentZone = zones[0];
 
+const grading = new ColorCurves();
+pipeline.imageProcessing.colorCurvesEnabled = true;
+pipeline.imageProcessing.colorCurves        = grading;
+
 hooksRenderLoop.set("sea.ambience", (dt: number) => {
     const zone = zoneAt(getDistanceNear(playerRoot.position));
     if (zone !== currentZone) {
@@ -98,6 +102,10 @@ hooksRenderLoop.set("sea.ambience", (dt: number) => {
     scene.clearColor.set(scene.fogColor.r, scene.fogColor.g, scene.fogColor.b, 1);
     light.intensity = Scalar.Lerp(ATMOSPHERE.AMBIENT_INTENSITY, SEA.AMBIENT_INTENSITY, depth);
     sun.intensity   = Scalar.Lerp(ATMOSPHERE.SUN_INTENSITY, SEA.SUN_INTENSITY, depth);
+    // À l'air libre, des couleurs douces comme une illustration ; sous l'eau, elles restent vives
+    grading.globalSaturation   = -20 * (1 - depth);
+    pipeline.imageProcessing.exposure = Scalar.Lerp(1.12, ATMOSPHERE.EXPOSURE, depth);
+    pipeline.imageProcessing.contrast = Scalar.Lerp(0.9, ATMOSPHERE.CONTRAST, depth);
     // Vue d'en haut, la mer cache presque le fond et se dessine par-dessus les méduses ;
     // vue d'en dessous, elle reste claire et se dessine derrière elles
     water.alpha        = Scalar.Lerp(SEA.SURFACE_ALPHA_ABOVE, SEA.SURFACE_ALPHA, depth);

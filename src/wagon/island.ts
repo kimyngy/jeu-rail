@@ -61,7 +61,7 @@ island.position.set(centerX, 0, centerZ);
 const positions = island.getVerticesData(VertexBuffer.PositionKind)!;
 const colors: number[] = [];
 const sandColor  = Color3.FromHexString("#e8c98a");
-const grassColor = Color3.FromHexString("#8fce62");
+const grassColor = Color3.FromHexString("#abdb8a");
 const stoneColor = Color3.FromHexString("#9a8578");
 for (let i = 0; i < positions.length; i += 3) {
     const y = heightAt(positions[i] + centerX, positions[i + 2] + centerZ);

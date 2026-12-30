@@ -96,6 +96,27 @@ const grass = procedural("grass", (u, v) => {
     return { height: 0, shade: 0.9 + patch(u, v) * 0.1 - tuft * 0.09 };
 }, 1);
 
+/* BARDAGE : de larges lames horizontales, pour les murs */
+const siding = procedural("siding", (_, v) => {
+    const row = v * 6 % 1;
+    const gap = row < 0.07 ? 1 : 0;
+    return { height: gap ? 0 : 0.3 + row * 0.2, shade: gap ? 0.82 : 0.95 + row * 0.05 };
+}, 2);
+
+/* TUILES : des écailles rondes décalées d'un rang à l'autre */
+const scales = procedural("scales", (u, v) => {
+    const row = Math.floor(v * 6), x = (u * 6 + (row % 2) * 0.5) % 1 - 0.5, y = v * 6 % 1;
+    const inside = Math.hypot(x, y * 0.55) < 0.5 ? 1 : 0;
+    return { height: inside * (1 - y) * 0.6, shade: inside ? 1 - y * 0.16 : 0.74 };
+}, 2.5);
+
+/* GALETS : de petits cailloux ronds semés sur les chemins */
+const stones = noise(12, 12, 151), stoneTone = noise(48, 48, 163);
+const pebbles = procedural("pebbles", (u, v) => {
+    const spot = stones(u, v) > 0.68 ? 1 : 0;
+    return { height: spot * 0.1, shade: 0.94 + stoneTone(u, v) * 0.04 + spot * 0.04 };
+}, 1);
+
 // Coordonnées de texture en mètres, projetées selon l'orientation de chaque face : rien n'est étiré
 function worldUV(mesh: AbstractMesh, scale = 1): void {
     if (!(mesh instanceof Mesh)) return; // Les instances partagent la géométrie du modèle
@@ -127,7 +148,19 @@ function apply(materialName: string, texture: { color: DynamicTexture; bump: Dyn
     material.bumpTexture    = texture.bump;
 }
 
-apply("paint.#8fce62.-1", grass, 6);
+// Les teintes pastel sont presque en aplat : on leur rend du relief pour que le dessin se voie
+function applyPastel(hex: string, texture: ReturnType<typeof procedural>, tile: number): void {
+    const material = scene.getMaterialByName(`paint.${hex}.-1`) as StandardMaterial | null;
+    if (!material) return;
+    const color = material.diffuseColor.scale(2);
+    material.diffuseColor  = color.scale(0.72);
+    material.emissiveColor = color.scale(0.22);
+    apply(material.name, texture, tile);
+}
+for (const hex of ["#f2c98a", "#b9e2c8", "#f7c3cc", "#bfdcef", "#f8cba8", "#dcc9ee", "#f6d99a"]) applyPastel(hex, siding, 3);
+for (const hex of ["#d9705f", "#5b93b8", "#e0925a", "#6aa884", "#9a79b5"]) applyPastel(hex, scales, 2.4);
+applyPastel("#e2c99c", pebbles, 2.5);
+applyPastel("#abdb8a", grass, 6);
 apply("ground.sand", sand, 5);
 apply("ground.seabed", sand, 14);
 apply("wall.rock", rock, 7);

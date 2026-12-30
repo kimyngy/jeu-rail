@@ -7,9 +7,6 @@ import { sign } from "./signs.ts";
 import { blobShadow } from "./shadow.ts";
 import { arc, blob, cord, softBox, softRoof } from "./toon.ts";
 
-// Essai de style "dessin animé" : seuls les objets de la place l'utilisent
-const onSquare = (x: number, z: number) => Math.hypot(x + 22, z + 4) < 17;
-
 /*
     Le village de départ : des rues pavées, une place avec sa fontaine, des
     commerces, des maisons, une plage et des habitants, entre l'hôtel et le Corail Express.
@@ -67,62 +64,6 @@ function frame(x: number, z: number, yaw: number) {
 interface House { x: number; z: number; yaw: number; width: number; depth: number; height: number; wall: string; roof: string; name?: string; awning?: string; }
 
 function house({ x, z, yaw, width, depth, height, wall, roof, name, awning }: House): void {
-    const { at, put, solid } = frame(x, z, yaw);
-    put(cube(width, height, depth), wall, 0, height / 2, 0);
-    put(cube(width + 0.2, 0.5, depth + 0.2), "#8d8598", 0, 0.25, 0, 0.2); // Soubassement
-    solid(0, 0, width, depth, height);
-    // Toit à deux pentes, avec ses pignons
-    const w = width / 2 + 0.4, d = depth / 2 + 0.5, top = height + depth * 0.32;
-    const point = (lx: number, y: number, lz: number) => { const [wx, wz] = at(lx, lz); return new Vector3(wx, GROUND + y, wz); };
-    for (const side of [-1, 1]) {
-        const slope = MeshBuilder.CreateRibbon("village.roof", {
-            pathArray: [[point(-w, height, side * d), point(w, height, side * d)], [point(-w, top, 0), point(w, top, 0)]],
-            sideOrientation: Mesh.DOUBLESIDE,
-        }, scene);
-        add(slope, roof, 0, 0, 0);
-        const gable = MeshBuilder.CreateRibbon("village.gable", {
-            pathArray: [
-                [point(side * width / 2, height, -depth / 2), point(side * width / 2, height, depth / 2)],
-                [point(side * width / 2, top - 0.15, 0), point(side * width / 2, top - 0.15, 0.01)],
-            ],
-            sideOrientation: Mesh.DOUBLESIDE,
-        }, scene);
-        add(gable, wall, 0, 0, 0);
-    }
-    put(cube(0.5, 1, 0.5), "#8d8598", width / 4, top - 0.2, -depth / 5); // Cheminée
-    // Porte et fenêtres à volets
-    const face = depth / 2;
-    put(cube(1.1, 2.1, 0.12), "#5a3418", 0, 1.05, face + 0.04);
-    put(ball(0.12), "#ffd21f", 0.35, 1.05, face + 0.14, 0.6);
-    put(cube(1.5, 0.12, 0.5), "#8d8598", 0, 0.06, face + 0.3); // Marche
-    const window = (lx: number, y: number) => {
-        put(cube(1.05, 1.05, 0.1), "#ffffff", lx, y, face + 0.02);
-        put(cube(0.85, 0.85, 0.1), "#ffd98a", lx, y, face + 0.05, 0.8);
-        put(cube(0.08, 0.85, 0.1), "#ffffff", lx, y, face + 0.08);
-        for (const side of [-1, 1]) put(cube(0.3, 1.05, 0.08), "#2f9fb5", lx + side * 0.7, y, face + 0.05);
-        put(cube(1.1, 0.18, 0.3), "#8a5a3a", lx, y - 0.66, face + 0.14); // Jardinière
-        for (let i = -2; i <= 2; i++) put(ball(0.18), i % 2 ? "#ff4f8b" : "#ffd21f", lx + i * 0.2, y - 0.5, face + 0.18, 0.5);
-    };
-    for (const side of [-1, 1]) {
-        window(side * (width / 2 - 1.1), 1.6);
-        if (height > 4) window(side * (width / 2 - 1.1), 3.7);
-    }
-    if (height > 4) window(0, 3.7);
-    if (awning) {
-        // Store rayé au-dessus de la devanture
-        const stripes = Math.round((width - 0.4) / 0.5);
-        for (let i = 0; i < stripes; i++) {
-            const stripe = put(cube((width - 0.4) / stripes, 0.08, 1.2), i % 2 ? "#ffffff" : awning, (i + 0.5) * (width - 0.4) / stripes - (width - 0.4) / 2, 2.5, face + 0.6);
-            stripe.rotation.x = 0.28;
-        }
-    }
-    if (name) {
-        const [sx, sz] = at(0, face + 0.12);
-        sign(name, Math.min(width - 1, 3.6), new Vector3(sx, GROUND + (awning ? 3.2 : height - 0.5), sz), yaw + Math.PI);
-    }
-}
-
-function toonHouse({ x, z, yaw, width, depth, height, wall, roof, name, awning }: House): void {
     const { at, put: place, solid } = frame(x, z, yaw);
     const put = (mesh: Mesh, hex: string, lx: number, y: number, lz: number, glow = -1) => place(mesh, hex, lx, y, lz, glow);
     put(softBox(width, height + 0.3, depth, 0.7, 0.1), wall, 0, height / 2, 0);
@@ -152,6 +93,12 @@ function toonHouse({ x, z, yaw, width, depth, height, wall, roof, name, awning }
         put(softBox(1.5, 0.35, 0.45, 0.17), "#c07a50", lx, 0.9, face + 0.15);
         for (let i = -2; i <= 2; i++) put(blob(0.3, i), i % 2 ? "#ff8fb3" : "#ffe066", lx + i * 0.25, 1.13, face + 0.2);
     }
+    // Les maisons hautes ont un étage de fenêtres
+    if (height > 4) for (const lx of [-width / 4, width / 4]) {
+        const glass = put(MeshBuilder.CreateCylinder("village.pane", { diameter: 0.95, height: 0.2, tessellation: 40 }, scene), "#ffe3a0", lx, 3.9, face - 0.02, 0.5);
+        glass.rotation.x = Math.PI / 2;
+        put(cord(arc(0.52, 0, 0, 0, Math.PI * 2), 0.11), "#fff3e0", lx, 3.9, face + 0.08);
+    }
     if (awning) {
         // Store en festons
         const count = Math.floor((width - 0.6) / 0.6);
@@ -170,64 +117,39 @@ function toonHouse({ x, z, yaw, width, depth, height, wall, roof, name, awning }
 /* PETIT MOBILIER */
 function lampPost(x: number, z: number): void {
     shadowAt(x, z, 1);
-    const square = onSquare(x, z);
     x = sx(x);
     z = sz(z);
-    if (square) {
-        const path = [[0, 0], [0.05, 1.4], [0, 2.6], [0.15, 3.15], [0.5, 3.35], [0.75, 3.15]].map(([px, py]) => new Vector3(px, py, 0));
-        add(cord(path, i => 0.13 - i * 0.014), "#5a5f86", x, GROUND, z, 0, -1);
-        add(softBox(0.55, 0.3, 0.55, 0.15), "#5a5f86", x + 0.75, GROUND + 3.08, z, 0, -1);
-        add(ball(0.45), "#fff2a8", x + 0.75, GROUND + 2.82, z, 0, 0.95);
-        addBox(x, z, 0.12, 0.12, GROUND, GROUND + 3);
-        return;
-    }
-    add(tube(3, 0.14), "#33415c", x, GROUND + 1.5, z);
-    add(tube(0.3, 0.45, 0.2), "#33415c", x, GROUND + 3.3, z);
-    add(ball(0.35), "#fff2a8", x, GROUND + 3.05, z, 0, 0.95);
-    addBox(x, z, 0.1, 0.1, GROUND, GROUND + 3);
+    const path = [[0, 0], [0.05, 1.4], [0, 2.6], [0.15, 3.15], [0.5, 3.35], [0.75, 3.15]].map(([px, py]) => new Vector3(px, py, 0));
+    add(cord(path, i => 0.13 - i * 0.014), "#5a5f86", x, GROUND, z, 0, -1);
+    add(softBox(0.55, 0.3, 0.55, 0.15), "#5a5f86", x + 0.75, GROUND + 3.08, z, 0, -1);
+    add(ball(0.45), "#fff2a8", x + 0.75, GROUND + 2.82, z, 0, 0.95);
+    addBox(x, z, 0.12, 0.12, GROUND, GROUND + 3);
 }
 function bench(x: number, z: number, yaw: number): void {
     const { put, solid } = frame(x, z, yaw);
-    if (onSquare(x, z)) {
-        put(softBox(1.9, 0.22, 0.65, 0.11), "#c58a58", 0, 0.5, 0, -1);
-        put(softBox(1.9, 0.5, 0.2, 0.1), "#c58a58", 0, 0.98, -0.28, -1).rotation.x = -0.18;
-        for (const side of [-0.75, 0.75]) put(softBox(0.22, 0.55, 0.6, 0.11), "#5a5f86", side, 0.25, 0, -1);
-        solid(0, 0, 1.8, 0.6, 1);
-        return;
-    }
-    put(cube(1.8, 0.1, 0.55), "#9b5a32", 0, 0.5, 0, 0.25);
-    put(cube(1.8, 0.45, 0.08), "#9b5a32", 0, 0.9, -0.25, 0.25);
-    for (const side of [-0.8, 0.8]) put(cube(0.1, 0.5, 0.5), "#33415c", side, 0.25, 0);
+    put(softBox(1.9, 0.22, 0.65, 0.11), "#c58a58", 0, 0.5, 0, -1);
+    put(softBox(1.9, 0.5, 0.2, 0.1), "#c58a58", 0, 0.98, -0.28, -1).rotation.x = -0.18;
+    for (const side of [-0.75, 0.75]) put(softBox(0.22, 0.55, 0.6, 0.11), "#5a5f86", side, 0.25, 0, -1);
     solid(0, 0, 1.8, 0.6, 1);
 }
 function tree(x: number, z: number, size = 1): void {
     shadowAt(x, z, 2.8 * size);
-    const square = onSquare(x, z);
     x = sx(x);
     z = sz(z);
-    if (square) {
-        const lean = (random() - 0.5) * 0.7;
-        const path = Array.from({ length: 7 }, (_, i) => new Vector3(Math.sin(i / 6 * Math.PI) * lean, i / 6 * 2.1 * size, 0));
-        add(cord(path, i => (0.3 - i * 0.03 + (i === 0 ? 0.12 : 0)) * size), "#a9744c", x, GROUND, z, 0, -1);
-        [[0, 2.75, 0, 2.1], [0.75, 2.25, 0.25, 1.35], [-0.7, 2.35, -0.3, 1.4], [0.1, 3.55, 0.1, 1.2]].forEach(([dx, dy, dz, d], i) =>
-            add(blob(d * size, x + i * 2), i % 2 ? "#7cc46a" : "#5cab62", x + dx * size, GROUND + dy * size, z + dz * size, 0, -1));
-        addBox(x, z, 0.25, 0.25, GROUND, GROUND + 2);
-        return;
-    }
-    add(tube(1.8 * size, 0.35 * size, 0.22 * size), "#9b6a3c", x, GROUND + 0.9 * size, z);
-    [[0, 2.4, 0, 1.8], [0.55, 2.0, 0.2, 1.2], [-0.5, 2.1, -0.25, 1.25]].forEach(([dx, dy, dz, d], i) =>
-        add(ball(d * size), i % 2 ? "#3fae5a" : "#2f9e4f", x + dx * size, GROUND + dy * size, z + dz * size));
-    addBox(x, z, 0.2, 0.2, GROUND, GROUND + 2);
+    const lean = (random() - 0.5) * 0.7;
+    const path = Array.from({ length: 7 }, (_, i) => new Vector3(Math.sin(i / 6 * Math.PI) * lean, i / 6 * 2.1 * size, 0));
+    add(cord(path, i => (0.3 - i * 0.03 + (i === 0 ? 0.12 : 0)) * size), "#a9744c", x, GROUND, z, 0, -1);
+    [[0, 2.75, 0, 2.1], [0.75, 2.25, 0.25, 1.35], [-0.7, 2.35, -0.3, 1.4], [0.1, 3.55, 0.1, 1.2]].forEach(([dx, dy, dz, d], i) =>
+        add(blob(d * size, x + i * 2), i % 2 ? "#8ccf74" : "#69b765", x + dx * size, GROUND + dy * size, z + dz * size, 0, -1));
+    addBox(x, z, 0.25, 0.25, GROUND, GROUND + 2);
 }
 // Une haie fleurie entre deux points : elle marque la limite du village
 function hedge(x1: number, z1: number, x2: number, z2: number): void {
-    const square = onSquare(x1, z1);
     [x1, z1, x2, z2] = [sx(x1), sz(z1), sx(x2), sz(z2)];
     const count = Math.ceil(Math.hypot(x2 - x1, z2 - z1) / 0.7);
     for (let i = 0; i <= count; i++) {
         const x = x1 + (x2 - x1) * i / count, z = z1 + (z2 - z1) * i / count;
-        if (square) add(blob(0.9 + random() * 0.4, i), i % 2 ? "#7cc46a" : "#5cab62", x, GROUND + 0.35, z, 0, -1);
-        else add(ball(0.85 + random() * 0.25), "#2f9e4f", x, GROUND + 0.35, z);
+        add(blob(0.9 + random() * 0.4, i), i % 2 ? "#8ccf74" : "#69b765", x, GROUND + 0.35, z, 0, -1);
         if (i % 3 === 0) add(ball(0.2), ["#ff4f8b", "#ffd21f", "#ffffff"][i % 9 / 3], x, GROUND + 0.8, z, 0, 0.5);
     }
 }
@@ -281,13 +203,13 @@ const E = Math.PI / 2, W = -Math.PI / 2, S = Math.PI; // Orientation des façade
 
 /* L'HERBE, aux bords arrondis, et ses chemins de terre sinueux */
 const lawn = (x: number, z: number, w: number, d: number, lift = 0) =>
-    add(softBox(w * SPREAD, 0.08, d * SPREAD, 0.04), "#8fce62", sx(x), GROUND - 0.02 + lift, sz(z), 0, -1);
+    add(softBox(w * SPREAD, 0.08, d * SPREAD, 0.04), "#abdb8a", sx(x), GROUND - 0.02 + lift, sz(z), 0, -1);
 lawn(-22, -11, 10, 6);
 lawn(-21.5, -2, 17, 15, 0.001);
 lawn(-10.5, -1, 9, 11, 0.002);
 for (let i = 0; i < 110; i++) { // Des touffes rondes adoucissent les bords
     const angle = random() * Math.PI * 2;
-    add(tube(1, 1, 1, 20), "#8fce62", sx(-21) + Math.cos(angle) * (8 + random() * 2) * SPREAD, GROUND + 0.012 + i * 0.00002, sz(-2) + Math.sin(angle) * (8 + random()) * SPREAD, 0, -1)
+    add(tube(1, 1, 1, 20), "#abdb8a", sx(-21) + Math.cos(angle) * (8 + random() * 2) * SPREAD, GROUND + 0.012 + i * 0.00002, sz(-2) + Math.sin(angle) * (8 + random()) * SPREAD, 0, -1)
         .scaling.set(2 + random() * 2, 0.012, 2 + random() * 2);
 }
 const paths: Vector3[] = [];
@@ -297,7 +219,7 @@ function path(points: [number, number][]): void {
         if (i % 2 !== 0) return;
         paths.push(p);
         const size = 1.9 + random() * 0.6;
-        add(tube(1, 1, 1, 20), "#dcbd85", p.x + (random() - 0.5) * 0.3, GROUND + 0.026 + random() * 0.002, p.z + (random() - 0.5) * 0.3, random() * 3, -1)
+        add(tube(1, 1, 1, 20), "#e2c99c", p.x + (random() - 0.5) * 0.3, GROUND + 0.026 + random() * 0.002, p.z + (random() - 0.5) * 0.3, random() * 3, -1)
             .scaling.set(size, 0.012, size * (0.85 + random() * 0.2));
     });
 }
@@ -381,15 +303,15 @@ water(240, 1.15, 2.28, 0.6, 0,   0.68); // Le débordement de la vasque
 stay();
 
 /* LES BÂTIMENTS */
-toonHouse({ x: -32, z: -3, yaw: E, width: 8, depth: 5, height: 3.6, wall: "#f2c98a", roof: "#d9705f", name: "CAFÉ DU LAGON", awning: "#e8867a" });
-house({ x: -10, z: -8.6, yaw: 0, width: 6, depth: 5, height: 3.6, wall: "#9fe0d0", roof: "#2f6fb5", name: "PLONGÉE", awning: "#2f9fb5" });
-house({ x: -10.5, z: 7.4, yaw: S, width: 5, depth: 4, height: 3.2, wall: "#ffc2d4", roof: "#8a4ab0", name: "GLACES", awning: "#ff4f8b" });
-house({ x: -31, z: -17, yaw: E, width: 7, depth: 5, height: 5,   wall: "#bfe3ff", roof: "#d8632f" });
-house({ x: -12.5, z: -19, yaw: W, width: 7, depth: 5, height: 5, wall: "#ffc7a0", roof: "#2f8f6f" });
-house({ x: -32, z: 7,   yaw: E, width: 5.5, depth: 4.5, height: 3.4, wall: "#e8c8ff", roof: "#b5432f" });
+house({ x: -32, z: -3, yaw: E, width: 8, depth: 5, height: 3.6, wall: "#f2c98a", roof: "#d9705f", name: "Café du Lagon", awning: "#e8867a" });
+house({ x: -10, z: -8.6, yaw: 0, width: 6, depth: 5, height: 3.6, wall: "#b9e2c8", roof: "#5b93b8", name: "Plongée", awning: "#2f9fb5" });
+house({ x: -10.5, z: 7.4, yaw: S, width: 5, depth: 4, height: 3.2, wall: "#f7c3cc", roof: "#9a79b5", name: "Glaces", awning: "#ff4f8b" });
+house({ x: -31, z: -17, yaw: E, width: 7, depth: 5, height: 5,   wall: "#bfdcef", roof: "#e0925a" });
+house({ x: -12.5, z: -19, yaw: W, width: 7, depth: 5, height: 5, wall: "#f8cba8", roof: "#6aa884" });
+house({ x: -32, z: 7,   yaw: E, width: 5.5, depth: 4.5, height: 3.4, wall: "#dcc9ee", roof: "#d9705f" });
 // L'arrière-plan : des maisons derrière l'hôtel, pour que le village continue
-const walls = ["#ffd98a", "#ffc2d4", "#bfe3ff", "#9fe0d0", "#ffc7a0"];
-const roofs = ["#d8432f", "#2f6fb5", "#d8632f", "#2f8f6f", "#8a4ab0"];
+const walls = ["#f6d99a", "#f7c3cc", "#bfdcef", "#b9e2c8", "#f8cba8"];
+const roofs = ["#d9705f", "#5b93b8", "#e0925a", "#6aa884", "#9a79b5"];
 [[-38, -28], [-29, -31], [-20, -29], [-11, -31], [-38, -12]].forEach(([x, z], i) =>
     house({ x, z, yaw: i < 4 ? 0 : E, width: 6, depth: 5, height: i % 2 ? 5 : 3.6, wall: walls[i % 5], roof: roofs[(i + 2) % 5] }));
 
@@ -427,7 +349,7 @@ for (let i = 0; i < 6; i++) add(cube(0.47, 0.08, 1.5), i % 2 ? "#ffffff" : "#2f9
 stay();
 
 /* MOBILIER, VÉGÉTATION, LIMITES */
-[[-25.5, -10], [-18.5, -10.5], [-27.5, 4], [-9, 2]].forEach(([x, z]) => lampPost(x, z));
+[[-25.5, -10], [-18.5, -10.5], [-27.5, 4], [-9, 6]].forEach(([x, z]) => lampPost(x, z));
 bench(-22, 1.2, S);
 bench(-25.8, -3, E);
 bench(-18.2, -3, W);

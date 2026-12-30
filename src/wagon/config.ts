@@ -118,7 +118,7 @@ export const SEA        = {
     FOG_DENSITY      : 0.014,
     AMBIENT_SKY      : Color3.FromHexString("#8ff0ff"),
     AMBIENT_GROUND   : Color3.FromHexString("#2c6a80"),
-    AMBIENT_INTENSITY: 0.85,
+    AMBIENT_INTENSITY: 1.1,
     SUN_INTENSITY    : 0.7,
 };
 export const WAGON      = {
@@ -214,25 +214,25 @@ export const ATMOSPHERE = {
     // Ciel
     SKY_SIZE     : 1000, // Diamètre du ciel (en unités)
     SKY_COLORS   : [     // Dégradé du ciel : du zénith vers l'horizon
-        "#1459c8", // Zénith : bleu profond
-        "#1f74dc",
-        "#3794ee",
-        "#62b6f8",
-        "#ffe2ae", // Horizon : doré, autour du soleil
+        "#5aa9e6", // Zénith : bleu tendre
+        "#74bdec",
+        "#95d0f0",
+        "#bfe4f0",
+        "#fff0d2", // Horizon : crème, autour du soleil
     ],
     // Soleil
     SUN_DISTANCE : 400,  // Distance du soleil par rapport à l'origine
     SUN_DIR      : new Vector3(-0.6, -0.15, -1).normalize(), // Direction des rayons : soleil bas sur la mer
     SUN_COLOR    : Color3.FromHexString("#ffd39a"),
-    SUN_INTENSITY: 1.3,
+    SUN_INTENSITY: 0.9,
     SUN_DISK_SIZE: 40,
     SUN_DISK_GLOW: new Color3(1, 0.85, 0.6).scale(3), // > 1 : le bloom le fera rayonner
     // Lumière ambiante
     AMBIENT_SKY      : Color3.FromHexString("#e4f2ff"),
     AMBIENT_GROUND   : Color3.FromHexString("#b9a888"),
-    AMBIENT_INTENSITY: 0.95,
+    AMBIENT_INTENSITY: 1.1,
     // Brouillard
-    FOG_COLOR    : Color3.FromHexString("#a9d6f5"), // Proche de la couleur de l'horizon
+    FOG_COLOR    : Color3.FromHexString("#c8e6ee"), // Proche de la couleur de l'horizon
     FOG_DENSITY  : 0.003,
     // Post-traitement
     EXPOSURE       : 1,

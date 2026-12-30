@@ -135,3 +135,17 @@ html, body {
 @keyframes polaroid {
   from { opacity: 0; transform: translateY(-30%) rotate(6deg) scale(0.7); }
 }
+
+/* Style "carnet" : des bulles crème aux bords ronds */
+#hud, #album, #end > div {
+  background: #fff6dc;
+  border: 4px solid #e3c48f;
+  color: #6b4a32;
+  font-family: ui-rounded, "Trebuchet MS", system-ui, sans-serif;
+  box-shadow: 0 6px 0 rgba(107, 74, 50, 0.22);
+}
+#end button {
+  background: #7cc7a4;
+  color: #fff;
+  font-family: ui-rounded, "Trebuchet MS", system-ui, sans-serif;
+}
