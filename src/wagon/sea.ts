@@ -76,6 +76,8 @@ let currentZone = zones[0];
 
 const CALM_SEA = Color3.FromHexString("#569cb8");
 const grading  = new ColorCurves();
+// Exposition et contraste restent fixes (config.ts) : les changer en route oblige à revoir
+// tous les matériaux de la scène à chaque image, et la plongée saccade
 pipeline.imageProcessing.colorCurvesEnabled = true;
 pipeline.imageProcessing.colorCurves        = grading;
 
@@ -105,8 +107,6 @@ hooksRenderLoop.set("sea.ambience", (dt: number) => {
     sun.intensity   = Scalar.Lerp(ATMOSPHERE.SUN_INTENSITY, SEA.SUN_INTENSITY, depth);
     // À l'air libre, des couleurs mates et douces ; sous l'eau, les couleurs restent vives
     grading.globalSaturation          = 10;
-    pipeline.imageProcessing.exposure = Scalar.Lerp(0.86, ATMOSPHERE.EXPOSURE, depth);
-    pipeline.imageProcessing.contrast = Scalar.Lerp(1.45, ATMOSPHERE.CONTRAST, depth);
     pipeline.bloomWeight              = Scalar.Lerp(0.12, ATMOSPHERE.BLOOM_WEIGHT, depth);
     Color3.LerpToRef(CALM_SEA, SEA.SURFACE_COLOR, depth, water.diffuseColor);
     water.diffuseColor.scaleToRef(0.25, water.emissiveColor);

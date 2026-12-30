@@ -118,7 +118,7 @@ export const SEA        = {
     FOG_DENSITY      : 0.014,
     AMBIENT_SKY      : Color3.FromHexString("#8ff0ff"),
     AMBIENT_GROUND   : Color3.FromHexString("#2c6a80"),
-    AMBIENT_INTENSITY: 1.1,
+    AMBIENT_INTENSITY: 1.3,
     SUN_INTENSITY    : 0.7,
 };
 export const WAGON      = {
@@ -235,8 +235,8 @@ export const ATMOSPHERE = {
     FOG_COLOR    : Color3.FromHexString("#d8d3c8"), // Proche de la couleur de l'horizon
     FOG_DENSITY  : 0.0016,
     // Post-traitement
-    EXPOSURE       : 1.02,
-    CONTRAST       : 1.3,
+    EXPOSURE       : 0.86,
+    CONTRAST       : 1.45,
     BLOOM_THRESHOLD: 0.85,
     BLOOM_WEIGHT   : 0.4,
     BLOOM_KERNEL   : 64,
