@@ -76,7 +76,7 @@ hooksRenderLoop.set("whaleEnd.arrive", (dt: number) => {
     root.position.y += Math.sin(time * 0.8) * 0.5;
     // Tout près, elle tourne un peu la tête : on voit alors son œil et son sourire
     const turnHead = Math.max((progress - 0.7) / 0.3, 0);
-    root.rotation.y = facing + 0.6 * turnHead * turnHead * (3 - 2 * turnHead);
+    root.rotation.y = facing + 0.35 * turnHead * turnHead * (3 - 2 * turnHead);
     // Pendant qu'elle arrive, le regard se tourne vers elle (le joueur reste libre ensuite)
     if (before < 1) {
         const turn = Math.atan2(meeting.x - playerRoot.position.x, meeting.z - playerRoot.position.z) - playerRoot.rotation.y;

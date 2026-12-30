@@ -37,7 +37,8 @@ export const scenicZones = WAGON.SCENIC_ZONES.map(zone =>
 // Position et direction à une distance donnée (en unités) depuis le départ
 const ratio = (distance: number) => Math.min(Math.max(distance / trackLength, 0), 1);
 export const getTrackPoint   = (distance: number): Vector3 => path.getPointAt(ratio(distance)).clone();
-export const getTrackTangent = (distance: number): Vector3 => path.getTangentAt(ratio(distance), true).clone();
+// Au tout dernier point, Path3D renvoie une direction fausse : on la lit juste avant le bout
+export const getTrackTangent = (distance: number): Vector3 => path.getTangentAt(ratio(Math.min(distance, trackLength - 0.1)), true).clone();
 
 // Direction "vers la droite", toujours horizontale, au point d'indice i
 export function getLateral(i: number): Vector3 {
