@@ -8,7 +8,7 @@ panel.hidden = true;
 panel.innerHTML = `
     <div>
         <h1>Tu as rejoint la baleine !</h1>
-        <p>La grande baleine est ravie de te voir.</p>
+        <p>La grande baleine et son bébé sont ravis de te voir.</p>
         <button data-action="restart">Recommencer</button>
         <button data-action="explore">Continuer à explorer</button>
     </div>`;
