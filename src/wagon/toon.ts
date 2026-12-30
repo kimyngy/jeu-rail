@@ -111,3 +111,20 @@ export function softRoof(width: number, depth: number, base: number, rise: numbe
     });
     return { tiles: [surface], trim, gables };
 }
+
+// Un toit bombé à base carrée arrondie : une demi-sphère "gonflée" vers un cube
+export function softDome(width: number, height: number, depth: number): Mesh {
+    const mesh = MeshBuilder.CreateSphere("toon.dome", { diameter: 1, segments: 24, slice: 0.5, sideOrientation: Mesh.DOUBLESIDE, updatable: true }, scene);
+    const positions = mesh.getVerticesData("position")!;
+    const square = (value: number, exponent: number) => Math.sign(value) * Math.min(1, Math.abs(value)) ** exponent;
+    for (let i = 0; i < positions.length; i += 3) {
+        positions[i]     = square(positions[i] * 2, 0.4) * width / 2;
+        positions[i + 1] = square(positions[i + 1] * 2, 0.9) * height;
+        positions[i + 2] = square(positions[i + 2] * 2, 0.4) * depth / 2;
+    }
+    const normals: number[] = [];
+    VertexData.ComputeNormals(positions, mesh.getIndices()!, normals);
+    mesh.updateVerticesData("position", positions);
+    mesh.updateVerticesData("normal", normals);
+    return mesh;
+}

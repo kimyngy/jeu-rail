@@ -5,7 +5,7 @@ import { addBox } from "./collision.ts";
 import { paint, randomSequence } from "./paint.ts";
 import { sign } from "./signs.ts";
 import { blobShadow } from "./shadow.ts";
-import { arc, blob, cord, softBox, softRoof } from "./toon.ts";
+import { arc, blob, cord, softBox, softDome } from "./toon.ts";
 
 /*
     Le village de départ : des rues pavées, une place avec sa fontaine, des
@@ -61,56 +61,45 @@ function frame(x: number, z: number, yaw: number) {
 }
 
 /* LES MAISONS ET COMMERCES */
-interface House { x: number; z: number; yaw: number; width: number; depth: number; height: number; wall: string; roof: string; name?: string; awning?: string; }
+interface House { x: number; z: number; yaw: number; width: number; depth: number; height: number; wall: string; roof: string; name?: string; awning?: string; shutters?: string; }
 
-function house({ x, z, yaw, width, depth, height, wall, roof, name, awning }: House): void {
+function house({ x, z, yaw, width, depth, height, wall, roof, name, awning, shutters = "#5fd3c6" }: House): void {
     const { at, put: place, solid } = frame(x, z, yaw);
     const put = (mesh: Mesh, hex: string, lx: number, y: number, lz: number, glow = -1) => place(mesh, hex, lx, y, lz, glow);
-    put(softBox(width, height + 0.3, depth, 0.7, 0.1), wall, 0, height / 2, 0);
-    put(softBox(width + 0.6, 0.6, depth + 0.6, 0.3), "#b8a6c9", 0, 0.2, 0);
+    put(softBox(width, height, depth, 0.35), wall, 0, height / 2, 0);
     solid(0, 0, width, depth, height);
-    const { tiles, trim, gables } = softRoof(width, depth, height, depth * 0.45);
-    tiles.forEach(m => put(m, roof, 0, 0, 0));
-    trim.forEach(m => put(m, "#fff3e0", 0, 0, 0));
-    gables.forEach(m => put(m, wall, 0, 0, 0));
-    const chimney = put(softBox(0.6, 1.4, 0.6, 0.2), "#b8a6c9", width / 4, height + depth * 0.36, -depth / 5);
-    chimney.rotation.z = -0.12;
-    put(softBox(0.85, 0.25, 0.85, 0.12), "#fff3e0", width / 4 + 0.08, height + depth * 0.36 + 0.75, -depth / 5);
-    const face = depth / 2 + 0.12;
+    // Le toit bombé, qui déborde, avec son liseré blanc et sa cheminée
+    put(softDome(width + 1, depth * 0.42, depth + 1), roof, 0, height, 0);
+    put(softBox(width + 1.15, 0.3, depth + 1.15, 0.15), "#ffffff", 0, height, 0);
+    put(softBox(0.55, 1.2, 0.55, 0.12), "#e8907a", width * 0.28, height + depth * 0.32, -0.4);
+    const face = depth / 2 + 0.04;
     // Porte en arche
-    put(softBox(1.3, 1.6, 0.25, 0.1), "#8a5a3a", 0, 0.8, face);
-    const top = put(MeshBuilder.CreateCylinder("village.arch", { diameter: 1.3, height: 0.24, tessellation: 40 }, scene), "#8a5a3a", 0, 1.6, face);
-    top.rotation.x = Math.PI / 2;
-    put(cord([new Vector3(0.72, 0, 0), ...arc(0.72, 1.6, 0), new Vector3(-0.72, 0, 0)], 0.13), "#fff3e0", 0, 0, face + 0.1);
-    put(ball(0.18), "#ffd21f", 0.38, 1.05, face + 0.2);
-    // Fenêtres rondes, avec leur jardinière
+    put(softBox(1.2, 1.7, 0.18, 0.08), shutters, 0, 0.85, face);
+    put(MeshBuilder.CreateDisc("village.arch", { radius: 0.59, tessellation: 24, arc: 0.5, sideOrientation: Mesh.DOUBLESIDE }, scene), shutters, 0, 1.66, face + 0.08);
+    put(ball(0.13), "#ffd166", 0.35, 0.9, face + 0.13);
+    // Fenêtres rondes à volets
+    const window = (lx: number, y: number) => {
+        put(ball(0.85), "#bdeaff", lx, y, face, 0.5).scaling.z = 0.16;
+        put(MeshBuilder.CreateTorus("village.frame", { diameter: 0.9, thickness: 0.14, tessellation: 32 }, scene), "#ffffff", lx, y, face + 0.06).rotation.x = Math.PI / 2;
+        put(softBox(0.08, 0.85, 0.06, 0.03), "#ffffff", lx, y, face + 0.09);
+        for (const side of [-1, 1]) put(softBox(0.34, 1, 0.1, 0.04), shutters, lx + side * 0.75, y, face + 0.02);
+    };
     for (const side of [-1, 1]) {
-        const lx = side * (width / 2 - 1.3);
-        const glass = put(MeshBuilder.CreateCylinder("village.pane", { diameter: 1.2, height: 0.2, tessellation: 40 }, scene), "#ffe3a0", lx, 1.7, face - 0.02, 0.5);
-        glass.rotation.x = Math.PI / 2;
-        put(cord(arc(0.64, 0, 0, 0, Math.PI * 2), 0.13), "#fff3e0", lx, 1.7, face + 0.08);
-        put(softBox(0.09, 1.2, 0.09, 0.04), "#fff3e0", lx, 1.7, face + 0.1);
-        put(softBox(1.5, 0.35, 0.45, 0.17), "#c07a50", lx, 0.9, face + 0.15);
-        for (let i = -2; i <= 2; i++) put(blob(0.3, i), i % 2 ? "#ff8fb3" : "#ffe066", lx + i * 0.25, 1.13, face + 0.2);
-    }
-    // Les maisons hautes ont un étage de fenêtres
-    if (height > 4) for (const lx of [-width / 4, width / 4]) {
-        const glass = put(MeshBuilder.CreateCylinder("village.pane", { diameter: 0.95, height: 0.2, tessellation: 40 }, scene), "#ffe3a0", lx, 3.9, face - 0.02, 0.5);
-        glass.rotation.x = Math.PI / 2;
-        put(cord(arc(0.52, 0, 0, 0, Math.PI * 2), 0.11), "#fff3e0", lx, 3.9, face + 0.08);
+        window(side * width * 0.31, 1.7);
+        if (height > 4) window(side * width * 0.25, 3.9);
     }
     if (awning) {
-        // Store en festons
-        const count = Math.floor((width - 0.6) / 0.6);
+        // Auvent rayé, bordé de pompons
+        const count = Math.round((width - 0.8) / 0.5), step = (width - 0.8) / count;
         for (let i = 0; i < count; i++) {
-            const lx = (i - (count - 1) / 2) * 0.6, hex = i % 2 ? "#fff3e0" : awning;
-            put(cord([new Vector3(0, 2.85, 0), new Vector3(0, 2.72, 0.5), new Vector3(0, 2.45, 0.95)], 0.3), hex, lx, 0, face);
-            put(ball(0.6), hex, lx, 2.45, face + 0.95);
+            const lx = (i - (count - 1) / 2) * step, stripe = i % 2 ? "#ffffff" : awning;
+            put(softBox(step + 0.02, 0.14, 1.1, 0.06), stripe, lx, 2.75, face + 0.45).rotation.x = 0.35;
+            put(ball(step), stripe, lx, 2.53, face + 0.97).scaling.set(1, 0.55, 0.25);
         }
     }
     if (name) {
-        const [sx, sz] = at(0, face + 0.45);
-        sign(name, 3.4, new Vector3(sx, GROUND + 3.45, sz), yaw + Math.PI);
+        const [sx, sz] = at(0, face + (awning ? 0.6 : 0.1));
+        sign(name, 3.4, new Vector3(sx, GROUND + 3.55, sz), yaw + Math.PI);
     }
 }
 
@@ -303,15 +292,15 @@ water(240, 1.15, 2.28, 0.6, 0,   0.68); // Le débordement de la vasque
 stay();
 
 /* LES BÂTIMENTS */
-house({ x: -32, z: -3, yaw: E, width: 8, depth: 5, height: 3.6, wall: "#f2c98a", roof: "#d9705f", name: "Café du Lagon", awning: "#e8867a" });
-house({ x: -10, z: -8.6, yaw: 0, width: 6, depth: 5, height: 3.6, wall: "#b9e2c8", roof: "#5b93b8", name: "Plongée", awning: "#2f9fb5" });
-house({ x: -10.5, z: 7.4, yaw: S, width: 5, depth: 4, height: 3.2, wall: "#f7c3cc", roof: "#9a79b5", name: "Glaces", awning: "#ff4f8b" });
-house({ x: -31, z: -17, yaw: E, width: 7, depth: 5, height: 5,   wall: "#bfdcef", roof: "#e0925a" });
-house({ x: -12.5, z: -19, yaw: W, width: 7, depth: 5, height: 5, wall: "#f8cba8", roof: "#6aa884" });
-house({ x: -32, z: 7,   yaw: E, width: 5.5, depth: 4.5, height: 3.4, wall: "#dcc9ee", roof: "#d9705f" });
+house({ x: -32, z: -3, yaw: E, width: 8, depth: 5, height: 3.6, wall: "#ffd9b0", roof: "#7fd8d0", name: "Café du Lagon", awning: "#ff8a80", shutters: "#c8785a" });
+house({ x: -10, z: -8.6, yaw: 0, width: 6, depth: 5, height: 3.6, wall: "#a8dcf0", roof: "#ffd166", name: "Plongée", awning: "#45b4d6", shutters: "#3f7fb5" });
+house({ x: -10.5, z: 7.4, yaw: S, width: 5, depth: 4, height: 3.2, wall: "#ffc2d1", roof: "#ff8fab", name: "Glaces", awning: "#ff8fab", shutters: "#8a6fd0" });
+house({ x: -31, z: -17, yaw: E, width: 7, depth: 5, height: 5,   wall: "#fff1c9", roof: "#6aa8e6" });
+house({ x: -12.5, z: -19, yaw: W, width: 7, depth: 5, height: 5, wall: "#c9f0d8", roof: "#ff8a80", shutters: "#e8907a" });
+house({ x: -32, z: 7,   yaw: E, width: 5.5, depth: 4.5, height: 3.4, wall: "#d9ccff", roof: "#ffd166", shutters: "#8a6fd0" });
 // L'arrière-plan : des maisons derrière l'hôtel, pour que le village continue
-const walls = ["#f6d99a", "#f7c3cc", "#bfdcef", "#b9e2c8", "#f8cba8"];
-const roofs = ["#d9705f", "#5b93b8", "#e0925a", "#6aa884", "#9a79b5"];
+const walls = ["#ffd9b0", "#bfe4ff", "#fff1c9", "#c9f0d8", "#d9ccff"];
+const roofs = ["#5fd3c6", "#ff8fab", "#6aa8e6", "#ff8a80", "#ffd166"];
 [[-38, -28], [-29, -31], [-20, -29], [-11, -31], [-38, -12]].forEach(([x, z], i) =>
     house({ x, z, yaw: i < 4 ? 0 : E, width: 6, depth: 5, height: i % 2 ? 5 : 3.6, wall: walls[i % 5], roof: roofs[(i + 2) % 5] }));
 

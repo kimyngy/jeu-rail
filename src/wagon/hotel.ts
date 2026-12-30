@@ -3,7 +3,7 @@ import { scene } from "./base.ts";
 import { HOTEL } from "./config.ts";
 import { addBox } from "./collision.ts";
 import { paint } from "./paint.ts";
-import { blob, softBox, softRoof } from "./toon.ts";
+import { blob, softBox, softDome } from "./toon.ts";
 
 /*
     L'hôtel de départ : une grande pièce ouverte sur le quai par une porte.
@@ -42,11 +42,9 @@ block("#ffffff", X, FLOOR + HEIGHT + 0.35, Z, HALF_WIDTH * 2 - 1, 0.25, HALF_DEP
 
 // L'étage arrondi, ses fenêtres en ogive et son balcon
 const UP = FLOOR + HEIGHT + 0.2;
-block("#f6cdb4", X, UP, Z, HALF_WIDTH * 2, 3, HALF_DEPTH * 2, false, 0.8);
-const roof = softRoof(HALF_WIDTH * 2, HALF_DEPTH * 2, UP + 2.9, 2.4);
-roof.tiles.forEach(m => place(m, "#d9705f", -1, X, 0, Z));
-roof.trim.forEach(m => place(m, "#fff3e0", -1, X, 0, Z));
-roof.gables.forEach(m => place(m, "#f6cdb4", -1, X, 0, Z));
+block("#ffd9c4", X, UP, Z, HALF_WIDTH * 2, 3, HALF_DEPTH * 2, false, 0.8);
+place(softDome(HALF_WIDTH * 2 + 1.2, 2.6, HALF_DEPTH * 2 + 1.2), "#ff7f7a", -1, X, UP + 3, Z);
+block("#ffffff", X, UP + 2.85, Z, HALF_WIDTH * 2 + 1.35, 0.3, HALF_DEPTH * 2 + 1.35);
 for (const dx of [-2.5, 0, 2.5]) {
     block("#fff3e0", X + dx, UP + 0.45, front - 0.05, 1.45, 1.95, 0.25, false, 0.7);
     block("#ffe3a0", X + dx, UP + 0.6, front + 0.03, 1.1, 1.65, 0.2, false, 0.55);
