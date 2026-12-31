@@ -3,12 +3,14 @@ import "@babylonjs/loaders/glTF";
 import { scene } from "./base.ts";
 import { hooksRenderLoop } from "./controls/refresh.ts";
 import { getTrackPoint, getTrackTangent, trackLength } from "./track.ts";
+import { DOOR, SEA, WHALE } from "./config.ts";
 import { ride } from "./wagon_state.ts";
 import { addPhotoSubject } from "./photo.ts";
 import { cameraPivot, playerOnBoard, playerRoot } from "./player.ts";
 
 /*
-    La rencontre finale : une grande baleine nage à la rencontre du joueur au bout des rails.
+    Les baleines : une maman et son petit nagent au loin pendant la descente, et une grande
+    baleine vient avec son bébé à la rencontre du joueur au bout des rails.
     Modèle : "Low poly animated Cartoon Whale" par Blue Colossus Studio (Sketchfab), licence CC-BY 4.0.
  */
 
@@ -35,10 +37,17 @@ const calfRoot = new TransformNode("whaleEnd.calf", scene);
 calfRoot.setEnabled(false);
 const calfOffset = new Vector3(forward.z, 0, -forward.x).scale(-11).add(forward.scale(-6)).add(new Vector3(0, 6, 0));
 
+// La maman et son petit, visibles au loin pendant la descente
+const family = new TransformNode("whaleFar.root", scene);
+family.setEnabled(false);
+const familyCalf = new TransformNode("whaleFar.calf", scene);
+familyCalf.parent = family;
+familyCalf.position.set(11, 2, 5);
+
 let swim: (() => void) | undefined; // Lance la nage, une fois le modèle chargé
 
 LoadAssetContainerAsync("/baleine.glb", scene).then(container => {
-    const strokes = [[root, SCALE, 1], [calfRoot, SCALE * CALF, 1.3]].map(([parent, scale, speed]) => {
+    const strokes = [[root, SCALE, 1], [calfRoot, SCALE * CALF, 1.3], [family, SCALE * 0.7, 0.8], [familyCalf, SCALE * 0.7 * CALF, 1.2]].map(([parent, scale, speed]) => {
         const copy  = container.instantiateModelsToScene(name => name, false);
         const whale = copy.rootNodes[0] as TransformNode;
         whale.parent = parent as TransformNode;
@@ -58,7 +67,12 @@ LoadAssetContainerAsync("/baleine.glb", scene).then(container => {
         const group = copy.animationGroups.find(g => g.name.includes("swimming"))!;
         return () => group.start(true, speed as number); // Le bébé bat plus vite
     });
-    swim = () => strokes.forEach(start => start());
+    let swimming = false;
+    swim = () => {
+        if (swimming) return;
+        swimming = true;
+        strokes.forEach(start => start());
+    };
 });
 
 addPhotoSubject({
@@ -101,4 +115,42 @@ hooksRenderLoop.set("whaleEnd.arrive", (dt: number) => {
         playerRoot.rotation.y += Math.atan2(Math.sin(turn), Math.cos(turn)) * Math.min(dt * 2.5, 1);
         cameraPivot.rotation.x += (-0.1 - cameraPivot.rotation.x) * blend;
     }
+});
+
+/* LA MAMAN ET SON PETIT : une grande ellipse au loin, puis ils viennent à la rencontre */
+const side      = new Vector3(forward.z, 0, -forward.x); // La droite du joueur à l'arrivée
+const familyEnd = end.add(forward.scale(46)).add(side.scale(22)).add(new Vector3(0, 4, 0));
+const profile   = Math.atan2(-side.x, -side.z);          // De profil, tournés vers le centre
+let approach = 0;
+let farTime  = 0;
+let started  = false;
+addPhotoSubject({
+    id: "baleine", radius: 6, range: 90,
+    position: () => family.position.add(new Vector3(0, 5, 0)), visible: () => family.isEnabled(),
+});
+hooksRenderLoop.set("whaleFar.swim", (dt: number) => {
+    // Invisibles tant qu'on n'a pas franchi la paroi
+    const camera  = scene.activeCamera;
+    const visible = !!camera && camera.globalPosition.z > DOOR.INITIAL_POS.z - 2 && camera.globalPosition.y < SEA.LEVEL;
+    if (family.isEnabled() !== visible) family.setEnabled(visible);
+    if (visible && !started && swim) {
+        swim();
+        started = true;
+    }
+    farTime += dt;
+    const angle = farTime * (Math.PI * 2 / WHALE.PERIOD);
+    family.position.set(
+        WHALE.CENTER.x + Math.cos(angle) * WHALE.RADIUS_X,
+        WHALE.CENTER.y + Math.sin(farTime * 0.4) * 0.5,
+        WHALE.CENTER.z + Math.sin(angle) * WHALE.RADIUS_Z
+    );
+    // La tête du modèle pointe à l'opposé : on ajoute un demi-tour
+    let heading = Math.atan2(-Math.sin(angle) * WHALE.RADIUS_X, Math.cos(angle) * WHALE.RADIUS_Z);
+    if (ride.distance > trackLength - 60) approach = Math.min(approach + dt / 7, 1);
+    if (approach > 0) {
+        const t = approach * approach * (3 - 2 * approach);
+        Vector3.LerpToRef(family.position, familyEnd.add(new Vector3(0, Math.sin(farTime * 0.6) * 0.5, 0)), t, family.position);
+        heading += Math.atan2(Math.sin(profile - heading), Math.cos(profile - heading)) * t;
+    }
+    family.rotation.y = heading + Math.PI;
 });
