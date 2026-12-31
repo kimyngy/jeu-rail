@@ -6,6 +6,7 @@ import { getTrackPoint, getTrackTangent, trackLength } from "./track.ts";
 import { DOOR, SEA, WHALE } from "./config.ts";
 import { ride } from "./wagon_state.ts";
 import { addPhotoSubject } from "./photo.ts";
+import { limitLights } from "./quay.ts";
 import { cameraPivot, playerOnBoard, playerRoot } from "./player.ts";
 
 /*
@@ -67,6 +68,7 @@ LoadAssetContainerAsync("/baleine.glb", scene).then(container => {
         const group = copy.animationGroups.find(g => g.name.includes("swimming"))!;
         return () => group.start(true, speed as number); // Le bébé bat plus vite
     });
+    limitLights();
     let swimming = false;
     swim = () => {
         if (swimming) return;

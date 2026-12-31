@@ -123,7 +123,12 @@ hooksRenderLoop.set("quay.lamps", (dt: number) => {
     for (const { light, base, phase } of lamps) light.intensity = base * (0.9 + 0.1 * Math.sin(time * 1.5 + phase));
 });
 
-// Chaque matériau doit accepter toutes les lampes (4 seulement par défaut)
-scene.materials.forEach(material => {
-    if ("maxSimultaneousLights" in material) (material as StandardMaterial).maxSimultaneousLights = 8;
-});
+// Chaque matériau accepte 8 lampes (4 par défaut). Au-delà, certaines cartes graphiques
+// n'arrivent plus à dessiner les objets. À refaire après chaque chargement de modèle :
+// le chargeur GLB remonte la limite au nombre total de lampes
+export function limitLights(): void {
+    scene.materials.forEach(material => {
+        if ("maxSimultaneousLights" in material) (material as StandardMaterial).maxSimultaneousLights = 8;
+    });
+}
+limitLights();
