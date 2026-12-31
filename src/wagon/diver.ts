@@ -38,30 +38,30 @@ const box      = (name: string, width: number, height: number, depth: number) =>
 const cylinder = (name: string, diameter: number, height: number) => MeshBuilder.CreateCylinder(`diver.${name}`, { diameter, height }, scene);
 
 /* BUSTE */
-place(capsule("torso", 0.3, 0.68), orange, diverRoot, 0, 0.8, 0);
+place(softBox(0.56, 0.6, 0.46, 0.22, 0.25), orange, diverRoot, 0, 0.8, 0);
 place(cylinder("belt", 0.62, 0.12), dark, diverRoot, 0, 0.64, 0);
 place(box("buckle", 0.14, 0.1, 0.06), yellow, diverRoot, 0, 0.64, 0.31);
 place(MeshBuilder.CreateTorus("diver.collar", { diameter: 0.5, thickness: 0.13 }, scene), brass, diverRoot, 0, 1.08, 0);
 
-/* TÊTE : grande, comme dans les dessins animés ; on la voit à travers le casque */
-const headRoot = new TransformNode("diver.headRoot", scene);
-headRoot.parent = diverRoot;
-headRoot.scaling.setAll(1.55);
-headRoot.position.y = 1.55 - 1.77 * 1.55; // La tête est construite autour de y = 1,77
-const skin = paint("skin", "#f2b98f", 0.3);
+/* TÊTE : la même que celle des habitants du village, très grosse, avec de grands yeux */
+const HEAD = 1.52; // Hauteur du centre de la tête
+const skin = paint("skin", "#f7c9a0", 0.35);
 const hair = paint("hair", "#5a3418", 0.2);
-place(sphere("head", 0.46), skin, headRoot, 0, 1.76, 0);
-const cap = place(MeshBuilder.CreateSphere("diver.hair", { diameter: 0.49, segments: 16, slice: 0.45 }, scene), hair, headRoot, 0, 1.77, -0.015);
-cap.rotation.x = -0.35;
-// De grands yeux, des joues et un sourire
-for (const x of [-0.08, 0.08]) {
-    place(sphere("eye", 0.13), white, headRoot, x, 1.8, 0.19);
-    place(sphere("pupil", 0.085), dark, headRoot, x, 1.8, 0.245);
-    place(sphere("cheek", 0.07), paint("cheek", "#ff7d8a", 0.35), headRoot, x * 1.75, 1.72, 0.18);
+const eye  = paint("eye", "#2a2030", 0.1);
+const cheek = paint("cheek", "#ff9aa6", 0.4);
+place(sphere("head", 0.96), skin, diverRoot, 0, HEAD, 0);
+const cap = place(MeshBuilder.CreateSphere("diver.hair", { diameter: 1.02, segments: 18, slice: 0.5, sideOrientation: Mesh.DOUBLESIDE }, scene), hair, diverRoot, 0, HEAD + 0.05, -0.035);
+cap.rotation.x = -0.45;
+place(sphere("bun", 0.26), hair, diverRoot, 0, HEAD + 0.46, -0.12);
+// De grands yeux brillants et des joues roses
+for (const side of [-1, 1]) {
+    place(sphere("pupil", 0.165), eye, diverRoot, side * 0.165, HEAD, 0.415).scaling.set(0.8, 1.15, 0.45);
+    place(sphere("shine", 0.053), white, diverRoot, side * 0.14, HEAD + 0.04, 0.46);
+    place(sphere("cheek", 0.135), cheek, diverRoot, side * 0.29, HEAD - 0.135, 0.37).scaling.set(1, 0.65, 0.35);
 }
 const smile = place(MeshBuilder.CreateTube("diver.smile", {
-    path: [-2, -1, 0, 1, 2].map(i => new Vector3(i * 0.033, 0.008 * i * i, -0.004 * i * i)), radius: 0.011, tessellation: 6,
-}, scene), dark, headRoot, 0, 1.68, 0.218);
+    path: [-2, -1, 0, 1, 2].map(i => new Vector3(i * 0.036, 0.008 * i * i, -0.003 * i * i)), radius: 0.016, tessellation: 6,
+}, scene), paint("mouth", "#8a3a30", 0.25), diverRoot, 0, HEAD - 0.16, 0.463);
 smile.isPickable = false;
 
 /* CASQUE : une bulle de verre, plus visible sur les bords qu'au centre */
@@ -72,10 +72,10 @@ bubble.specularColor      = new Color3(0.5, 0.5, 0.5);
 bubble.specularPower      = 128;
 bubble.useSpecularOverAlpha = false;
 bubble.backFaceCulling    = true;
-place(sphere("helmet", 0.72), bubble, headRoot, 0, 1.77, 0);
+place(sphere("helmet", 1.14), bubble, diverRoot, 0, HEAD + 0.03, 0);
 // Deux reflets sur le verre
-place(sphere("glint", 0.07), white, headRoot, -0.2, 1.98, 0.27).scaling.set(1, 1.6, 0.4);
-place(sphere("glint", 0.035), white, headRoot, -0.26, 1.87, 0.25);
+place(sphere("glint", 0.1), white, diverRoot, -0.31, HEAD + 0.36, 0.42).scaling.set(1, 1.6, 0.4);
+place(sphere("glint", 0.05), white, diverRoot, -0.4, HEAD + 0.19, 0.39);
 
 /* BOUTEILLES */
 for (const x of [-0.14, 0.14]) {
@@ -92,7 +92,7 @@ function limb(name: string, x: number, y: number): TransformNode {
 }
 const arms = [-1, 1].map(side => {
     const pivot = limb("shoulder", side * 0.37, 1);
-    place(capsule("arm", 0.12, 0.46), orange, pivot, 0, -0.17, 0);
+    place(softBox(0.19, 0.46, 0.19, 0.095), orange, pivot, 0, -0.17, 0);
     place(sphere("glove", 0.22), red, pivot, 0, -0.42, 0);
     pivot.rotation.z = side * 0.18;
     return pivot;
