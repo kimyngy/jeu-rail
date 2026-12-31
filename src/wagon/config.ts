@@ -189,6 +189,15 @@ export const RAILS      = {
     GAUGE          : .4, // Espace entre les rails en métal
     SLEEPER_SPACING: .5, // Espace entre les traverses
 };
+export const CHEST      = {
+    // L'œuf surprise (modèle GLB), sur le quai de départ
+    INITIAL_POS: new Vector3(-3, 0.94, 5),
+    YAW        : -Math.PI / 2, // La porte face au départ du joueur
+    SCALE      : 1.5,
+    OPEN_FRAME : 100, // Image de l'animation où il est ouvert
+    OPEN_SPEED : 60,  // Images par seconde
+    USE_RANGE  : 2.6, // Distance maximale pour l'actionner
+};
 export const PLAYER     = {
     // Morphologie
     DIAMETER    : .8,  // Largeur du personnage

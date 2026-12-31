@@ -27,7 +27,7 @@ function block(hex: string, x: number, bottom: number, z: number, width: number,
 }
 
 /* LA MAISON */
-block("#e9d3b0", X, FLOOR - 0.6, Z, HALF_WIDTH * 2 + WALL, 0.63, HALF_DEPTH * 2 + WALL); // Le plancher, un peu au-dessus de l'herbe
+block("#e9d3b0", X, FLOOR - 0.6, Z, HALF_WIDTH * 2 + WALL, 0.6, HALF_DEPTH * 2 + WALL); // Le plancher
 block("#ffd9c2", X, FLOOR, back, HALF_WIDTH * 2, HEIGHT, WALL, true);
 for (const side of [-1, 1]) {
     block("#ffc7b0", X + side * HALF_WIDTH, FLOOR, Z, WALL, HEIGHT, HALF_DEPTH * 2 + WALL, true);
@@ -57,7 +57,7 @@ for (let dx = -HALF_WIDTH + 0.2; dx <= HALF_WIDTH; dx += 0.55) {
 }
 
 /* L'INTÉRIEUR : un lit, un comptoir, un tapis, une plante */
-block("#2f9fb5", X, FLOOR, Z, 2.4, 0.045, 4.4); // Tapis vers la sortie
+block("#2f9fb5", X, FLOOR, Z, 2.4, 0.02, 4.4); // Tapis vers la sortie
 // Le lit
 block("#8a5a3a", X - 2.7, FLOOR, back + 1.7, 1.9, 0.45, 2.8, true);
 block("#7fd8e8", X - 2.7, FLOOR + 0.45, back + 1.9, 1.75, 0.2, 2.3);

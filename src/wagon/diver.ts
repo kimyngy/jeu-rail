@@ -83,23 +83,6 @@ for (const x of [-0.14, 0.14]) {
     place(cylinder("tankBand", 0.28, 0.08), red, diverRoot, x, 0.84, -0.36);
 }
 
-/* L'APPAREIL PHOTO, porté sur la poitrine avec sa sangle */
-const camBody  = paint("camBody", "#2f3550", 0.25);
-const camTrim  = paint("camTrim", "#e8eef5", 0.4);
-const camGlass = paint("camGlass", "#6fd6ff", 0.6);
-const camZ = 0.31;
-place(softBox(0.34, 0.23, 0.13, 0.05), camBody, diverRoot, 0, 0.86, camZ);
-place(softBox(0.35, 0.06, 0.14, 0.03), camTrim, diverRoot, 0, 0.945, camZ);
-// L'objectif, le flash et le déclencheur
-place(cylinder("lens", 0.15, 0.08), camTrim, diverRoot, 0, 0.84, camZ + 0.09).rotation.x = Math.PI / 2;
-place(cylinder("lensGlass", 0.1, 0.02), camGlass, diverRoot, 0, 0.84, camZ + 0.135).rotation.x = Math.PI / 2;
-place(box("flash", 0.07, 0.045, 0.02), yellow, diverRoot, 0.11, 0.945, camZ + 0.07);
-place(cylinder("shutter", 0.06, 0.04), red, diverRoot, -0.1, 0.995, camZ);
-for (const side of [-1, 1]) { // La sangle remonte vers le col
-    const strap = place(box("strap", 0.035, 0.24, 0.025), dark, diverRoot, side * 0.17, 1.05, camZ - 0.04);
-    strap.rotation.z = side * 0.3;
-}
-
 /* BRAS ET JAMBES : chaque membre tourne autour d'un pivot (épaule ou hanche) */
 function limb(name: string, x: number, y: number): TransformNode {
     const pivot = new TransformNode(`diver.${name}`, scene);
