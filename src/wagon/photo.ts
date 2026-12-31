@@ -4,6 +4,7 @@ import { hooksMouseClick } from "./controls/mouse.ts";
 import { hooksRenderLoop } from "./controls/refresh.ts";
 import { playerOnBoard, playerRoot } from "./player.ts";
 import { showAlert } from "./hud.ts";
+import { SEA } from "./config.ts";
 import { getDistanceNear } from "./track.ts";
 import { zoneAt, type ZoneId } from "./zones.ts";
 import "./end_screen.ts";
@@ -13,19 +14,19 @@ import "./end_screen.ts";
     sujets de l'album. Une photo réussie apparaît comme un polaroid.
  */
 
-// La liste des photos à prendre, dans n'importe quel ordre
+// La liste des photos à prendre, dans n'importe quel ordre, avec les mondes où les chercher
 const ALBUM = [
-    { id: "hippocampe",   name: "Un hippocampe" },
-    { id: "crabeChapeau", name: "Le crabe à chapeau" },
-    { id: "crabeNoeud",   name: "Le crabe à nœud" },
-    { id: "meduse",       name: "Une méduse" },
-    { id: "tortue",       name: "Une tortue" },
-    { id: "raie",         name: "Une raie" },
-    { id: "poisson",      name: "Un poisson" },
-    { id: "baleine",      name: "La baleine" },
-    { id: "coquillage",   name: "Le coquillage à perle" },
-    { id: "etoile",       name: "Une étoile de mer" },
-] as const;
+    { id: "hippocampe",   name: "Un hippocampe",         worlds: ["foret"] },
+    { id: "crabeChapeau", name: "Le crabe à chapeau",    worlds: ["village"] },
+    { id: "crabeNoeud",   name: "Le crabe à nœud",       worlds: ["village"] },
+    { id: "meduse",       name: "Une méduse",            worlds: ["foret", "grotte", "lagon"] },
+    { id: "tortue",       name: "Une tortue",            worlds: ["volcan", "lagon"] },
+    { id: "raie",         name: "Une raie",              worlds: ["volcan", "lagon"] },
+    { id: "poisson",      name: "Un poisson",            worlds: ["foret", "village", "volcan", "lagon"] },
+    { id: "baleine",      name: "La baleine",            worlds: ["lagon"] },
+    { id: "coquillage",   name: "Le coquillage à perle", worlds: ["grotte"] },
+    { id: "etoile",       name: "Une étoile de mer",     worlds: ["village"] },
+] as const satisfies readonly { id: string; name: string; worlds: readonly ZoneId[] }[];
 type SubjectId = (typeof ALBUM)[number]["id"];
 
 const MIN_AIM    = 45;  // Tolérance minimale du clic autour du sujet, en pixels
@@ -78,7 +79,8 @@ const rows = new Map<SubjectId, HTMLElement>();
 const title = document.createElement("div");
 const here  = document.createElement("div"); // Le monde traversé, dans sa couleur
 here.className = "here";
-checklist.append(title, here);
+checklist.append(title);
+counter.append(here);
 for (const entry of ALBUM) {
     const row  = document.createElement("div");
     const mark = document.createElement("span");
@@ -90,18 +92,8 @@ for (const entry of ALBUM) {
     rows.set(entry.id, row);
 }
 
-const places = new Map<SubjectId, Set<ZoneId>>(); // Les mondes où chercher chaque sujet
-
-function findPlaces(): void {
-    const all = new Map<SubjectId, ZoneId[]>();
-    for (const subject of subjects) {
-        all.set(subject.id, [...(all.get(subject.id) ?? []), zoneAt(getDistanceNear(subject.position())).id]);
-    }
-    for (const [id, found] of all) {
-        // Un exemplaire isolé parmi des dizaines ne suffit pas à envoyer le joueur dans un monde
-        places.set(id, new Set(found.filter(world => found.filter(other => other === world).length >= found.length * 0.06)));
-    }
-}
+// Les photos se prennent uniquement sous l'eau
+const underwater = () => playerRoot.position.y < SEA.LEVEL - 1;
 
 function refresh(): void {
     const header = `📷 Photos à prendre : ${taken.size}/${ALBUM.length}`;
@@ -110,14 +102,16 @@ function refresh(): void {
     const zone = zoneAt(getDistanceNear(playerRoot.position));
     const world = "● " + zone.name;
     if (here.textContent !== world) here.textContent = world;
+    here.hidden      = !underwater();
     here.style.color = COLORS[zone.id];
     for (const [id, row] of rows) {
         const mark = (taken.has(id) ? "✓ " : "○ ");
         if (row.firstChild!.textContent !== mark) row.firstChild!.textContent = mark;
-        const wanted = !taken.has(id) && places.get(id)?.has(zone.id);
+        const entry  = ALBUM.find(item => item.id === id)!;
+        const wanted = underwater() && !taken.has(id) && (entry.worlds as readonly ZoneId[]).includes(zone.id);
         row.style.color      = wanted ? COLORS[zone.id] : "";
         row.style.fontWeight = wanted ? "800" : "";
-        row.style.opacity    = wanted || taken.has(id) ? "1" : "0.55";
+        row.style.opacity    = wanted || taken.has(id) || !underwater() ? "1" : "0.55";
     }
     const summary = `Album : ${taken.size} photo(s) sur ${ALBUM.length}.`;
     if (result.textContent !== summary) result.textContent = summary;
@@ -208,7 +202,7 @@ function isHidden(position: Vector3, radius: number): boolean {
 }
 
 function takePhoto(): void {
-    if (!started || taken.size === ALBUM.length || isOnLever()) return;
+    if (!started || !underwater() || taken.size === ALBUM.length || isOnLever()) return;
     flash.classList.remove("on");
     void flash.offsetWidth; // Relance l'animation, même sur deux clics rapprochés
     flash.classList.add("on");
@@ -240,8 +234,7 @@ hooksMouseClick.set("photo.click", takePhoto);
 hooksRenderLoop.set("photo.mission", () => {
     if (!started && playerOnBoard) {
         started = true;
-        findPlaces(); // Tous les sujets sont alors en place
-        showAlert("Mission photo : remplis ton album en cliquant sur ce que tu vois !", 5);
+                showAlert("Mission photo : remplis ton album en cliquant sur ce que tu vois !", 5);
     }
     counter.hidden = !started;
     refresh();
