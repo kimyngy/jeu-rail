@@ -5,7 +5,7 @@ import { hooksRenderLoop } from "./controls/refresh.ts";
 import { playerOnBoard, playerRoot } from "./player.ts";
 import { showAlert } from "./hud.ts";
 import { getDistanceNear } from "./track.ts";
-import { zoneAt, zones, type ZoneId } from "./zones.ts";
+import { zoneAt, type ZoneId } from "./zones.ts";
 import "./end_screen.ts";
 
 /*
@@ -76,7 +76,9 @@ const COLORS: Record<ZoneId, string> = {
 };
 const rows = new Map<SubjectId, HTMLElement>();
 const title = document.createElement("div");
-checklist.append(title);
+const here  = document.createElement("div"); // Le monde traversé, dans sa couleur
+here.className = "here";
+checklist.append(title, here);
 for (const entry of ALBUM) {
     const row  = document.createElement("div");
     const mark = document.createElement("span");
@@ -88,46 +90,34 @@ for (const entry of ALBUM) {
     rows.set(entry.id, row);
 }
 
-// Le mot prend la couleur du monde où chercher ; plusieurs mondes, plusieurs couleurs
-function paintList(): void {
-    // Pour chaque sujet : les mondes où il se trouve, avec le nombre d'exemplaires
-    const places = new Map<SubjectId, ZoneId[]>();
+const places = new Map<SubjectId, Set<ZoneId>>(); // Les mondes où chercher chaque sujet
+
+function findPlaces(): void {
+    const all = new Map<SubjectId, ZoneId[]>();
     for (const subject of subjects) {
-        places.set(subject.id, [...(places.get(subject.id) ?? []), zoneAt(getDistanceNear(subject.position())).id]);
+        all.set(subject.id, [...(all.get(subject.id) ?? []), zoneAt(getDistanceNear(subject.position())).id]);
     }
-    const used = new Set<ZoneId>();
-    for (const [id, row] of rows) {
+    for (const [id, found] of all) {
         // Un exemplaire isolé parmi des dizaines ne suffit pas à envoyer le joueur dans un monde
-        const all    = places.get(id) ?? [];
-        const worlds = zones.map(zone => zone.id).filter(world => {
-            const count = all.filter(place => place === world).length;
-            return count > 0 && count >= all.length * 0.06;
-        });
-        if (!worlds.length) continue;
-        worlds.forEach(world => used.add(world));
-        const step  = 100 / worlds.length;
-        const bands = worlds.map((world, i) => `${COLORS[world]} ${i * step}% ${(i + 1) * step}%`);
-        (row.lastChild as HTMLElement).style.backgroundImage = `linear-gradient(90deg, ${bands.join(", ")})`;
+        places.set(id, new Set(found.filter(world => found.filter(other => other === world).length >= found.length * 0.06)));
     }
-    // La légende : le nom de chaque monde dans sa couleur
-    const legend = document.createElement("div");
-    legend.className = "legend";
-    for (const zone of zones) {
-        if (!used.has(zone.id)) continue;
-        const line = document.createElement("div");
-        line.textContent = "● " + zone.name;
-        line.style.color = COLORS[zone.id];
-        legend.append(line);
-    }
-    help.before(legend);
 }
 
 function refresh(): void {
     const header = `📷 Photos à prendre : ${taken.size}/${ALBUM.length}`;
     if (title.textContent !== header) title.textContent = header;
+    // Les sujets à chercher dans ce monde prennent sa couleur
+    const zone = zoneAt(getDistanceNear(playerRoot.position));
+    const world = "● " + zone.name;
+    if (here.textContent !== world) here.textContent = world;
+    here.style.color = COLORS[zone.id];
     for (const [id, row] of rows) {
         const mark = (taken.has(id) ? "✓ " : "○ ");
         if (row.firstChild!.textContent !== mark) row.firstChild!.textContent = mark;
+        const wanted = !taken.has(id) && places.get(id)?.has(zone.id);
+        row.style.color      = wanted ? COLORS[zone.id] : "";
+        row.style.fontWeight = wanted ? "800" : "";
+        row.style.opacity    = wanted || taken.has(id) ? "1" : "0.55";
     }
     const summary = `Album : ${taken.size} photo(s) sur ${ALBUM.length}.`;
     if (result.textContent !== summary) result.textContent = summary;
@@ -250,7 +240,7 @@ hooksMouseClick.set("photo.click", takePhoto);
 hooksRenderLoop.set("photo.mission", () => {
     if (!started && playerOnBoard) {
         started = true;
-        paintList(); // Tous les sujets sont alors en place
+        findPlaces(); // Tous les sujets sont alors en place
         showAlert("Mission photo : remplis ton album en cliquant sur ce que tu vois !", 5);
     }
     counter.hidden = !started;
