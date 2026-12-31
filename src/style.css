@@ -238,3 +238,19 @@ html, body {
 #end p {
   margin: 6px 0;
 }
+
+/* La liste en couleurs : une couleur par monde */
+#album .subject {
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+  background-color: #6b4a32; /* Couleur de secours */
+  font-weight: 700;
+}
+#album .legend {
+  margin-top: 6px;
+  padding-top: 4px;
+  border-top: 2px dashed #e3c48f;
+  font-size: 12px;
+  line-height: 1.45;
+}
