@@ -1,7 +1,6 @@
 import { Vector3 } from "@babylonjs/core";
 import { DOOR, LEVER, PLAYER } from "./config.ts";
 import { wagonRoot } from "./wagon.ts";
-import { chestRoot } from "./chest.ts";
 import { isDoorOpen } from "./wagon_state.ts";
 
 /*
@@ -20,15 +19,13 @@ function block(x: number, z: number, halfX: number, halfZ: number, minY: number,
     return { x, z, halfX, halfZ, yaw, minY, maxY };
 }
 
-// Obstacles fixes : la paroi autour du tunnel, le levier et le coffre
+// Obstacles fixes : la paroi autour du tunnel et le levier
 const door      = DOOR.INITIAL_POS;
 const halfDepth = DOOR.WALL_DEPTH / 2;
 const wallTop   = door.y + DOOR.WALL_TOP;
 // Demi-largeur du tunnel à hauteur du plongeur
 const opening   = 1.87;
 const sideHalf  = (DOOR.WALL_HALF_WIDTH - opening) / 2;
-
-const chestBounds = chestRoot.getHierarchyBoundingVectors();
 
 const fixed: Obstacle[] = [
     block(door.x - opening - sideHalf, door.z, sideHalf, halfDepth, door.y - 4, wallTop),
@@ -38,11 +35,6 @@ const fixed: Obstacle[] = [
     block(door.x - 1.6, door.z, 0.3, halfDepth, door.y + 3.4, wallTop),
     block(door.x + 1.6, door.z, 0.3, halfDepth, door.y + 3.4, wallTop),
     block(LEVER.INITIAL_POS.x, LEVER.INITIAL_POS.z, 0.4, 0.4, LEVER.INITIAL_POS.y, LEVER.INITIAL_POS.y + 1),
-    block(
-        (chestBounds.min.x + chestBounds.max.x) / 2, (chestBounds.min.z + chestBounds.max.z) / 2,
-        (chestBounds.max.x - chestBounds.min.x) / 2, (chestBounds.max.z - chestBounds.min.z) / 2,
-        chestBounds.min.y, chestBounds.max.y
-    ),
 ];
 const doorPanel = block(door.x, door.z, opening, DOOR.DOOR_THICKNESS / 2, door.y - 1, door.y + DOOR.CENTER_HEIGHT + DOOR.TUNNEL_RADIUS);
 

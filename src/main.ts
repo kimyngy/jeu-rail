@@ -10,7 +10,6 @@ import "./wagon/rails.ts";
 import "./wagon/door.ts";
 import "./wagon/wall.ts";
 import "./wagon/player.ts";
-import "./wagon/chest.ts";
 import "./wagon/particles.ts";
 import "./wagon/atmosphere.ts";
 import "./wagon/sea.ts";
