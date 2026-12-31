@@ -21,7 +21,6 @@ import "./wagon/camera_follow.ts";
 // Décor et habitants
 import "./wagon/decor.ts";
 import "./wagon/creatures.ts";
-import "./wagon/whale.ts";
 import "./wagon/whale_end.ts";
 import "./wagon/worlds.ts";
 import "./wagon/quay.ts";

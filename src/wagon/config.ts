@@ -158,12 +158,6 @@ export const DOOR       = {
     DOOR_THICKNESS : 0.4,
     LIFT           : 5.6,  // Montée à l'ouverture
 };
-export const WHALE      = {
-    CENTER  : new Vector3(96, -12, 238), // Au-delà de la paroi
-    RADIUS_X: 40,
-    RADIUS_Z: 8,
-    PERIOD  : 100, // Secondes pour un tour
-};
 export const LEVER      = {
     USE_RANGE      : 2.6, // Distance maximale pour l'actionner
     INITIAL_POS    : new Vector3(19, -12, 156),
