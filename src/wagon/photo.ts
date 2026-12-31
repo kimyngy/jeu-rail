@@ -55,7 +55,9 @@ const counter = document.createElement("div");
 counter.id = "album";
 counter.hidden = true;
 const checklist = document.createElement("div");
-counter.append(checklist);
+const here = document.createElement("div"); // Le monde traversé, dans sa couleur
+here.className = "here";
+counter.append(checklist, here);
 const flash = document.createElement("div");
 flash.id = "flash";
 const polaroid = document.createElement("div");
@@ -96,6 +98,10 @@ function refresh(): void {
     if (title.textContent !== header) title.textContent = header;
     // Les sujets à chercher dans ce monde prennent sa couleur
     const zone = zoneAt(getDistanceNear(playerRoot.position));
+    const world = "● " + zone.name;
+    if (here.textContent !== world) here.textContent = world;
+    here.hidden      = !underwater();
+    here.style.color = COLORS[zone.id];
     for (const [id, row] of rows) {
         const mark = (taken.has(id) ? "✓ " : "○ ");
         if (row.firstChild!.textContent !== mark) row.firstChild!.textContent = mark;

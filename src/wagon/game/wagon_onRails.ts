@@ -3,7 +3,7 @@ import { scene } from "../base.ts";
 import { hooksRenderLoop } from "../controls/refresh.ts";
 import { playerOnBoard, playerRoot, rideWith, setOnBoard, setOutBoard } from "../player.ts";
 import { startParticles, stopParticles } from "../particles.ts";
-import { LEVER, SEA, WAGON } from "../config.ts";
+import { LEVER, WAGON } from "../config.ts";
 import { placeWagon, rollWheels, wagonRoot } from "../wagon.ts";
 import { constrainToGround, getTrackTangent, scenicZones, trackLength } from "../track.ts";
 import { pushOut } from "../collision.ts";
@@ -76,23 +76,12 @@ scene.onKeyboardObservable.add(({ type, event }) => {
     }
 });
 
-// En bas de l'écran : les touches utiles selon la situation
+// Les commandes sont toujours affichées : ici, seulement ce qu'il faut faire quand on est bloqué
 function updateHint(): void {
-    // La vue et l'album sont toujours disponibles ; la photo, seulement sous l'eau
-    const photo  = playerRoot.position.y < SEA.LEVEL - 1 ? " · Clic : photo" : "";
-    const common = " · V : vue casque" + photo + " · P : album";
-    if (playerOnBoard) {
-        if (ride.running)    showHint("Espace : arrêter" + common);
-        else if (finished)   showHint("E : descendre" + common);
-        else if (isAtDoor()) showHint("Porte fermée · E : descendre et actionner le levier" + common);
-        else showHint("Espace : démarrer · E : descendre" + common);
-        return;
-    }
     const nearLever = Math.hypot(playerRoot.position.x - LEVER.INITIAL_POS.x, playerRoot.position.z - LEVER.INITIAL_POS.z) <= LEVER.USE_RANGE;
-    const move = "ZQSD ou flèches : marcher · Glisser : regarder";
-    if (nearLever && !isDoorOpen()) showHint("Clic : actionner le levier · " + move + common);
-    else if (isNearWagon())         showHint("E : monter · " + move + common);
-    else                            showHint(move + common);
+    if (playerOnBoard && !ride.running && isAtDoor()) showHint("Porte fermée : descends (E) et actionne le levier");
+    else if (!playerOnBoard && nearLever && !isDoorOpen()) showHint("Clique sur le levier pour ouvrir la porte");
+    else showHint("");
 }
 // Au lancement, la mission du plongeur
 showAlert("Sors de l'hôtel et suis le chemin jusqu'au Corail Express", 9);

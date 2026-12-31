@@ -1,7 +1,12 @@
 /*
-    Les textes à l'écran : en haut le nom du lieu, en bas les rappels des touches
-    (et, pendant quelques secondes, les messages).
+    Les textes à l'écran : en haut le nom du lieu, en bas toutes les commandes,
+    et juste au-dessus d'elles les messages.
  */
+
+const COMMANDS = [
+    "ZQSD ou flèches : marcher", "Glisser : regarder", "E : monter / descendre", "Espace : démarrer / arrêter",
+    "Clic : photo / levier", "V : vue casque", "P : album",
+];
 
 function element(id: string): HTMLDivElement {
     const node = document.createElement("div");
@@ -10,26 +15,26 @@ function element(id: string): HTMLDivElement {
     document.body.appendChild(node);
     return node;
 }
-const place = element("place");
-const box   = element("hud");
+const place   = element("place");
+const message = element("hud");
+
+// La barre des commandes reste toujours affichée
+const bar = element("commands");
+bar.append(...COMMANDS.map(command => {
+    const item = document.createElement("span");
+    item.textContent = command;
+    return item;
+}));
+bar.hidden = false;
 
 let hint      = "";
 let alertText = "";
 let alertEnd  = 0;
-let shown     = "";
 
 function refresh(): void {
     const text = performance.now() < alertEnd ? alertText : hint;
-    if (text !== shown) {
-        shown = text;
-        // Chaque rappel est séparé des autres par un espace
-        box.replaceChildren(...text.split(" · ").map(part => {
-            const item = document.createElement("span");
-            item.textContent = part;
-            return item;
-        }));
-    }
-    box.hidden = text === "";
+    if (message.textContent !== text) message.textContent = text;
+    message.hidden = text === "";
 }
 
 // En haut : le lieu où se trouve le plongeur
@@ -37,12 +42,12 @@ export function showPlace(name: string): void {
     if (place.textContent !== name) place.textContent = name;
     place.hidden = name === "";
 }
-// En bas, en permanence : les touches utiles en ce moment
+// Message permanent : ce qu'il faut faire en ce moment (vide la plupart du temps)
 export function showHint(text: string): void {
     hint = text;
     refresh();
 }
-// Message temporaire : remplace les touches pendant quelques secondes
+// Message temporaire : remplace le précédent pendant quelques secondes
 export function showAlert(text: string, seconds = 2.5): void {
     alertText = text;
     alertEnd  = performance.now() + seconds * 1000;
