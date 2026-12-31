@@ -2,7 +2,7 @@ import { showAlert } from "./hud.ts";
 
 /*
     La page de présentation : un billet d'embarquement pour le Corail Express, avec
-    l'itinéraire, la mission et les commandes. On le composte pour commencer à jouer.
+    l'itinéraire, la mission et les commandes. On l'utilise pour commencer à jouer.
     Tant qu'il est affiché, le clavier ne commande pas le jeu.
  */
 
@@ -12,7 +12,7 @@ const STOPS = [
     ["Méduses", "#8246c8"], ["Volcan", "#c0337a"], ["Baleine", "#1f6fc0"],
 ];
 const KEYS = [
-    [["Z", "Q", "S", "D"], "marcher"], [["E"], "monter, descendre"], [["Espace"], "démarrer, arrêter"],
+    [["←", "↑", "↓", "→"], "marcher, tourner"], [["E"], "monter, descendre"], [["Espace"], "démarrer, arrêter"],
     [["Clic"], "photo, levier"], [["Glisser"], "regarder"], [["V"], "vue casque"], [["P"], "album"],
 ] as const;
 const PRINTS = ["Crabe à chapeau", "Coquillage", "Baleine"];
@@ -35,7 +35,7 @@ panel.innerHTML = `
             <h2>Ta mission</h2>
             <div class="prints">${PRINTS.map(name => `<figure><b>?</b><figcaption>${name}</figcaption></figure>`).join("")}</div>
             <p>Rapporte <strong>10 photos</strong> prises sous l'eau.<br>Et n'oublie pas : une porte barre la route, cherche le levier !</p>
-            <button>Composter mon billet</button>
+            <button>Utiliser mon billet</button>
         </div>
     </div>`;
 document.body.appendChild(panel);

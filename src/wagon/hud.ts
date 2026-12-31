@@ -4,7 +4,7 @@
  */
 
 const COMMANDS = [
-    "ZQSD ou flèches : marcher", "Glisser : regarder", "E : monter / descendre", "Espace : démarrer / arrêter",
+    "Flèches : marcher", "Glisser : regarder", "E : monter / descendre", "Espace : démarrer / arrêter",
     "Clic : photo / levier", "V : vue casque", "P : album",
 ];
 
