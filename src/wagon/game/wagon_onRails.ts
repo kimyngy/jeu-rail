@@ -83,9 +83,6 @@ function updateHint(): void {
     else if (!playerOnBoard && nearLever && !isDoorOpen()) showHint("Clique sur le levier pour ouvrir la porte");
     else showHint("");
 }
-// Au lancement, la mission du plongeur
-showAlert("Sors de l'hôtel et suis le chemin jusqu'au Corail Express", 9);
-
 hooksRenderLoop.set('wagon.move', (dt:number) => {
     updateHint();
     if( !playerOnBoard ) {

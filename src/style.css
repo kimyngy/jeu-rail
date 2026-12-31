@@ -305,3 +305,73 @@ html, body {
 #end {
   padding-bottom: 150px;
 }
+
+/* La page de présentation */
+#intro {
+  position: fixed;
+  inset: 0;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: safe center;
+  overflow: auto;
+  padding: 20px;
+  background: linear-gradient(rgba(126, 212, 240, 0.96), rgba(28, 128, 184, 0.96) 45%, rgba(12, 62, 100, 0.97));
+  font-family: ui-rounded, "Trebuchet MS", system-ui, sans-serif;
+  color: #fff;
+  text-align: center;
+}
+#intro h1 {
+  margin: 0;
+  font-size: clamp(40px, 7vw, 76px);
+  text-shadow: 0 6px 0 rgba(12, 62, 100, 0.35);
+}
+#intro > p {
+  font-size: 18px;
+}
+#intro .columns {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 20px;
+}
+#intro section {
+  width: min(440px, 90vw);
+  padding: 4px 24px 14px;
+  border: 4px solid #e3c48f;
+  border-radius: 24px;
+  background: #fff6dc;
+  color: #27356b;
+  text-align: left;
+}
+#intro h2 {
+  text-align: center;
+  font-size: 21px;
+}
+#intro li {
+  margin: 6px 0;
+}
+#intro dl {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 6px 16px;
+  margin: 0;
+}
+#intro dt {
+  font-weight: 800;
+}
+#intro dd {
+  margin: 0;
+}
+#intro button {
+  margin-top: 22px;
+  padding: 14px 44px;
+  border: 0;
+  border-radius: 999px;
+  background: #ff8a65;
+  color: #fff;
+  font: 800 22px ui-rounded, "Trebuchet MS", system-ui, sans-serif;
+  box-shadow: 0 6px 0 rgba(0, 0, 0, 0.22);
+  cursor: pointer;
+}
