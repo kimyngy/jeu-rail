@@ -244,3 +244,14 @@ html, body {
   font-weight: 800;
   font-size: 13px;
 }
+
+/* De l'air entre le titre, la liste, le rappel des commandes et le monde */
+#album .title {
+  margin-bottom: 10px;
+}
+#album small {
+  margin-top: 12px;
+}
+#album .here {
+  margin-top: 8px;
+}

@@ -79,6 +79,7 @@ const rows = new Map<SubjectId, HTMLElement>();
 const title = document.createElement("div");
 const here  = document.createElement("div"); // Le monde traversé, dans sa couleur
 here.className = "here";
+title.className = "title";
 checklist.append(title);
 counter.append(here);
 for (const entry of ALBUM) {
@@ -96,7 +97,7 @@ for (const entry of ALBUM) {
 const underwater = () => playerRoot.position.y < SEA.LEVEL - 1;
 
 function refresh(): void {
-    const header = `📷 Photos à prendre : ${taken.size}/${ALBUM.length}`;
+    const header = `Photos à prendre : ${taken.size}/${ALBUM.length}`;
     if (title.textContent !== header) title.textContent = header;
     // Les sujets à chercher dans ce monde prennent sa couleur
     const zone = zoneAt(getDistanceNear(playerRoot.position));
