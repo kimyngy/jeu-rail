@@ -7,7 +7,6 @@ import { LEVER, WAGON } from "../config.ts";
 import { placeWagon, rollWheels, wagonRoot } from "../wagon.ts";
 import { constrainToGround, getTrackTangent, scenicZones, trackLength } from "../track.ts";
 import { pushOut } from "../collision.ts";
-import { chestRoot, isChestOpen, isNearChest, toggleChest } from "../chest.ts";
 import { showEndScreen } from "../end_screen.ts";
 import { showAlert, showHint } from "../hud.ts";
 import { doorStop, isDoorOpen, ride } from "../wagon_state.ts";
@@ -65,11 +64,7 @@ scene.onKeyboardObservable.add(({ type, event }) => {
 
     if (event.code === "KeyE") {
         if (!playerOnBoard) {
-            // Si le wagonnet et l'œuf sont tous deux à portée, on agit sur le plus proche
-            const chestFirst = isNearChest(playerRoot.position) && (!isNearWagon()
-                || Vector3.Distance(playerRoot.position, chestRoot.position) < Vector3.Distance(playerRoot.position, wagonRoot.position));
-            if (chestFirst)         toggleChest();
-            else if (isNearWagon()) board();
+            if (isNearWagon()) board();
         }
         else if (ride.speed > 0.05 || ride.running) showAlert("Arrête le wagonnet (Espace) avant de descendre");
         else getOff();
@@ -92,7 +87,6 @@ function updateHint(): void {
     }
     const nearLever = Math.hypot(playerRoot.position.x - LEVER.INITIAL_POS.x, playerRoot.position.z - LEVER.INITIAL_POS.z) <= LEVER.USE_RANGE;
     if (nearLever && !isDoorOpen()) showHint("Clique sur le levier pour ouvrir la porte");
-    else if (isNearChest(playerRoot.position) && !isNearWagon()) showHint(isChestOpen() ? "E : refermer l'œuf surprise" : "E : ouvrir l'œuf surprise");
     else if (isNearWagon())         showHint("E : monter dans le wagonnet");
     else if (finished)              showHint("Arrivée auprès de la baleine !");
     else showHint("Sors de l'hôtel et suis le chemin jusqu'au Corail Express · ZQSD ou flèches, cliquer-glisser, V : vue casque");
