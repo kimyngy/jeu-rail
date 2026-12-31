@@ -64,7 +64,7 @@ for (let distance = 45, i = 0; distance < trackLength; distance += 17, i++) {
 const wagonEmitter = new Mesh("bubbles.wagonEmitter", scene);
 wagonEmitter.parent = wagonRoot;
 wagonEmitter.position.set(0, 0.6, -1.6);
-const wagonBubbles = createBubbles("bubbles.wagon", wagonEmitter, { rate: 35, size: 0.16, life: 1.2, speed: 0.9, spread: 0.45 });
+const wagonBubbles = createBubbles("bubbles.wagon", wagonEmitter, { rate: 45, size: 0.28, life: 1.5, speed: 0.9, spread: 0.55 });
 
 // Près du casque du plongeur
 const helmetEmitter = new Mesh("bubbles.helmetEmitter", scene);
@@ -81,6 +81,6 @@ wagonBubbles.start();
 helmetBubbles.start();
 hooksRenderLoop.set("bubbles.follow", () => {
     const underwater = playerRoot.position.y + 2 < SEA.LEVEL - 1;
-    wagonBubbles.emitRate  = moving && underwater ? 35 : 0;
+    wagonBubbles.emitRate  = moving && underwater ? 45 : 0;
     helmetBubbles.emitRate = underwater && !playerOnBoard ? 6 : 0;
 });
