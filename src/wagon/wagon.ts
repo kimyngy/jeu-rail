@@ -160,7 +160,7 @@ for (const x of [-0.27, 0.27]) {
 add(sphere(0.16), button, 0, 0.02, -0.06, dashboard);
 
 /* LA BULLE VITRÉE : ouverte (basculée vers l'arrière) ou fermée sur le plongeur */
-const CANOPY_RADIUS = 0.72, CANOPY_OPEN = -1.95, CANOPY_SPEED = 3.5; // radians par seconde
+const CANOPY_RADIUS = 0.86, CANOPY_OPEN = -1.95, CANOPY_SPEED = 3.5; // radians par seconde
 const canopy = new TransformNode("wagon.canopy", scene);
 canopy.parent = body;
 canopy.position.set(0, rimY + 0.05, -CANOPY_RADIUS); // La charnière, à l'arrière

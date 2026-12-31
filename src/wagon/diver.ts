@@ -72,10 +72,10 @@ bubble.specularColor      = new Color3(0.5, 0.5, 0.5);
 bubble.specularPower      = 128;
 bubble.useSpecularOverAlpha = false;
 bubble.backFaceCulling    = true;
-place(sphere("helmet", 1.14), bubble, diverRoot, 0, HEAD + 0.03, 0);
+place(sphere("helmet", 1.34), bubble, diverRoot, 0, HEAD + 0.03, 0);
 // Deux reflets sur le verre
-place(sphere("glint", 0.1), white, diverRoot, -0.31, HEAD + 0.36, 0.42).scaling.set(1, 1.6, 0.4);
-place(sphere("glint", 0.05), white, diverRoot, -0.4, HEAD + 0.19, 0.39);
+place(sphere("glint", 0.1), white, diverRoot, -0.36, HEAD + 0.42, 0.49).scaling.set(1, 1.6, 0.4);
+place(sphere("glint", 0.05), white, diverRoot, -0.47, HEAD + 0.22, 0.46);
 
 /* BOUTEILLES */
 for (const x of [-0.14, 0.14]) {
