@@ -306,72 +306,179 @@ html, body {
   padding-bottom: 150px;
 }
 
-/* La page de présentation */
+/* La page de présentation : un billet posé sur la mer */
 #intro {
   position: fixed;
   inset: 0;
   z-index: 3;
   display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: safe center;
+  align-items: safe center;
+  justify-content: center;
   overflow: auto;
   padding: 20px;
-  background: linear-gradient(rgba(126, 212, 240, 0.96), rgba(28, 128, 184, 0.96) 45%, rgba(12, 62, 100, 0.97));
+  background: linear-gradient(rgba(126, 212, 240, 0.75), rgba(12, 62, 100, 0.9));
   font-family: ui-rounded, "Trebuchet MS", system-ui, sans-serif;
-  color: #fff;
+  color: #27356b;
   text-align: center;
 }
-#intro h1 {
-  margin: 0;
-  font-size: clamp(40px, 7vw, 76px);
-  text-shadow: 0 6px 0 rgba(12, 62, 100, 0.35);
+#intro .bubbles i {
+  position: fixed;
+  bottom: -60px;
+  border: 2px solid rgba(255, 255, 255, 0.8);
+  border-radius: 50%;
+  background: radial-gradient(circle at 32% 30%, #fff 0 10%, rgba(255, 255, 255, 0.12) 14%);
+  animation: rise linear infinite;
+  pointer-events: none;
 }
-#intro > p {
-  font-size: 18px;
+@keyframes rise {
+  to { transform: translate(24px, -115vh); }
 }
-#intro .columns {
+#intro .ticket {
+  position: relative;
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: 20px;
+  width: min(940px, 100%);
+  margin: auto;
+  transform: rotate(-1deg);
+  filter: drop-shadow(0 14px 0 rgba(8, 40, 70, 0.3));
+  animation: float 5s ease-in-out infinite;
 }
-#intro section {
-  width: min(440px, 90vw);
-  padding: 4px 24px 14px;
-  border: 4px solid #e3c48f;
-  border-radius: 24px;
+@keyframes float {
+  50% { transform: rotate(0.4deg) translateY(-8px); }
+}
+#intro .main,
+#intro .stub {
+  padding: 22px 26px;
   background: #fff6dc;
-  color: #27356b;
-  text-align: left;
 }
-#intro h2 {
-  text-align: center;
-  font-size: 21px;
+#intro .main {
+  flex: 1 1 560px;
+  border-radius: 26px 0 0 26px;
+}
+#intro .stub {
+  flex: 1 1 280px;
+  border-left: 5px dashed #e0764c;
+  border-radius: 0 26px 26px 0;
+  background: #ffe9bd;
+}
+#intro small {
+  font-weight: 800;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: #e0764c;
+}
+#intro h1 {
+  margin: 4px 0 18px;
+  font-size: clamp(34px, 6vw, 62px);
+  white-space: nowrap;
+}
+#intro h1 span {
+  display: inline-block;
+  animation: wave 2.4s ease-in-out infinite;
+}
+@keyframes wave {
+  50% { transform: translateY(-9px); color: #1f6fc0; }
+}
+/* L'itinéraire : une ligne et un arrêt par monde */
+#intro ol {
+  display: flex;
+  justify-content: space-between;
+  margin: 0 0 20px;
+  padding: 0;
+  list-style: none;
+  background: linear-gradient(#27356b, #27356b) 0 8px / 100% 4px no-repeat;
 }
 #intro li {
-  margin: 6px 0;
-}
-#intro dl {
-  display: grid;
-  grid-template-columns: auto 1fr;
-  gap: 6px 16px;
-  margin: 0;
-}
-#intro dt {
+  flex: 1;
+  font-size: 12px;
   font-weight: 800;
+  color: var(--stop);
 }
-#intro dd {
-  margin: 0;
+#intro li::before {
+  content: "";
+  display: block;
+  width: 14px;
+  height: 14px;
+  margin: 0 auto 6px;
+  border: 3px solid #fff6dc;
+  border-radius: 50%;
+  background: var(--stop);
+}
+#intro .keys {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px 16px;
+  font-size: 13px;
+}
+#intro kbd {
+  display: inline-block;
+  min-width: 18px;
+  margin-right: 3px;
+  padding: 3px 7px;
+  border: 2px solid #27356b;
+  border-bottom-width: 5px;
+  border-radius: 8px;
+  background: #fff;
+  font: 800 13px ui-rounded, "Trebuchet MS", system-ui, sans-serif;
+}
+#intro .keys span {
+  margin-left: 4px;
+}
+#intro h2 {
+  margin: 0 0 10px;
+}
+#intro .prints {
+  display: flex;
+  justify-content: center;
+}
+#intro figure {
+  width: 74px;
+  margin: 0 -3px;
+  padding: 6px 6px 4px;
+  background: #fff;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+  transform: rotate(-7deg);
+  font-size: 10px;
+}
+#intro figure:nth-child(2) {
+  transform: rotate(3deg) translateY(-5px);
+}
+#intro figure:nth-child(3) {
+  transform: rotate(9deg);
+}
+#intro figure b {
+  display: block;
+  aspect-ratio: 1;
+  background: #cfe6f3;
+  font-size: 34px;
+  line-height: 62px;
+}
+#intro p {
+  font-size: 14px;
+  line-height: 1.5;
 }
 #intro button {
-  margin-top: 22px;
-  padding: 14px 44px;
+  padding: 13px 24px;
   border: 0;
   border-radius: 999px;
-  background: #ff8a65;
+  background: #ff7a52;
   color: #fff;
-  font: 800 22px ui-rounded, "Trebuchet MS", system-ui, sans-serif;
-  box-shadow: 0 6px 0 rgba(0, 0, 0, 0.22);
+  font: 800 18px ui-rounded, "Trebuchet MS", system-ui, sans-serif;
+  box-shadow: 0 6px 0 #c2502e;
   cursor: pointer;
+}
+#intro button:active {
+  transform: translateY(4px);
+  box-shadow: 0 2px 0 #c2502e;
+}
+/* Au compostage : le talon se détache et la page s'efface */
+#intro.leaving {
+  opacity: 0;
+  transition: opacity 0.4s 0.5s;
+}
+#intro.leaving .stub {
+  transform: translate(50px, 30px) rotate(12deg);
+  transition: transform 0.5s ease-in;
 }
