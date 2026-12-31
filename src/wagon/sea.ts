@@ -82,10 +82,10 @@ pipeline.imageProcessing.colorCurves        = grading;
 
 hooksRenderLoop.set("sea.ambience", (dt: number) => {
     const zone = zoneAt(getDistanceNear(playerRoot.position));
-    // Sous l'eau : le monde traversé ; à terre : l'hôtel ou le village
+    // Sous l'eau : le monde traversé ; à terre : l'hôtel ou l'île
     const p = playerRoot.position;
     const inHotel = Math.abs(p.x - HOTEL.X) < HOTEL.HALF_WIDTH && Math.abs(p.z - HOTEL.Z) < HOTEL.HALF_DEPTH;
-    showPlace(p.y < SEA.LEVEL - 1 ? zone.name : inHotel ? "Hôtel Corail" : "Le village");
+    showPlace(p.y < SEA.LEVEL - 1 ? zone.name : inHotel ? "Hôtel Corail" : "L'île");
     const blend = Math.min(dt * 1.5, 1);
     Color3.LerpToRef(waterColor, zone.water, blend, waterColor);
     Color3.LerpToRef(waterAmbient, zone.ambient, blend, waterAmbient);
