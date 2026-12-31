@@ -1,12 +1,12 @@
 import { ColorCurves, Color3, DynamicTexture, MeshBuilder, Scalar, StandardMaterial, Texture } from "@babylonjs/core";
 import { scene, light } from "./base.ts";
-import { ATMOSPHERE, SEA } from "./config.ts";
+import { ATMOSPHERE, HOTEL, SEA } from "./config.ts";
 import { pipeline, sky, sun, sunDisk } from "./atmosphere.ts";
 import { hooksRenderLoop } from "./controls/refresh.ts";
 import { playerRoot } from "./player.ts";
 import { getDistanceNear } from "./track.ts";
 import { zoneAt, zones } from "./zones.ts";
-import { showAlert } from "./hud.ts";
+import { showPlace } from "./hud.ts";
 
 /*
     La mer : sa surface sous le ciel, et l'ambiance turquoise
@@ -72,7 +72,6 @@ light.groundColor = ATMOSPHERE.AMBIENT_GROUND.clone();
 // Couleurs de l'eau : elles glissent doucement vers celles du monde traversé
 const waterColor   = zones[0].water.clone();
 const waterAmbient = zones[0].ambient.clone();
-let currentZone = zones[0];
 
 const CALM_SEA = Color3.FromHexString("#569cb8");
 const grading  = new ColorCurves();
@@ -83,10 +82,10 @@ pipeline.imageProcessing.colorCurves        = grading;
 
 hooksRenderLoop.set("sea.ambience", (dt: number) => {
     const zone = zoneAt(getDistanceNear(playerRoot.position));
-    if (zone !== currentZone) {
-        currentZone = zone;
-        showAlert(zone.name);
-    }
+    // Sous l'eau : le monde traversé ; à terre : l'hôtel ou le village
+    const p = playerRoot.position;
+    const inHotel = Math.abs(p.x - HOTEL.X) < HOTEL.HALF_WIDTH && Math.abs(p.z - HOTEL.Z) < HOTEL.HALF_DEPTH;
+    showPlace(p.y < SEA.LEVEL - 1 ? zone.name : inHotel ? "Hôtel Corail" : "Le village");
     const blend = Math.min(dt * 1.5, 1);
     Color3.LerpToRef(waterColor, zone.water, blend, waterColor);
     Color3.LerpToRef(waterAmbient, zone.ambient, blend, waterAmbient);
