@@ -160,15 +160,26 @@ for (const x of [-0.27, 0.27]) {
 add(sphere(0.16), button, 0, 0.02, -0.06, dashboard);
 
 /* LA BULLE VITRÉE : ouverte (basculée vers l'arrière) ou fermée sur le plongeur */
-const CANOPY_RADIUS = 0.86, CANOPY_OPEN = -1.95, CANOPY_SPEED = 3.5; // radians par seconde
+const CANOPY_HEIGHT = 1.08, CANOPY_OPEN = -1.95, CANOPY_SPEED = 3.5; // radians par seconde
 const canopy = new TransformNode("wagon.canopy", scene);
 canopy.parent = body;
-canopy.position.set(0, rimY + 0.05, -CANOPY_RADIUS); // La charnière, à l'arrière
+canopy.position.set(0, rimY + 0.04, STERN); // La charnière, à l'arrière
 canopy.rotation.x = CANOPY_OPEN;
-const dome = add(MeshBuilder.CreateSphere("wagon.dome", { diameter: CANOPY_RADIUS * 2, segments: 24, slice: 0.5, sideOrientation: Mesh.DOUBLESIDE }, scene), glass, 0, 0, CANOPY_RADIUS, canopy);
-dome.scaling.y = 1.4;
-add(torus(CANOPY_RADIUS * 2, 0.06), metal, 0, 0, CANOPY_RADIUS, canopy);
-add(cylinder(0.5, 0.1), metal, 0, rimY + 0.05, -CANOPY_RADIUS - 0.02).rotation.z = Math.PI / 2;
+// Le couvercle suit exactement le contour de la coque : à chaque coupe, un arc d'un bord à l'autre
+const lid = Array.from({ length: SECTIONS + 1 }, (_, i) => {
+    const t = i / SECTIONS;
+    const height = CANOPY_HEIGHT * Math.max(1 - Math.abs(2 * t - 1) ** 2.6, 0) ** 0.5;
+    return Array.from({ length: 17 }, (_, k) => {
+        const angle = Math.PI * k / 16;
+        return new Vector3(Math.cos(angle) * halfWidth(t), Math.sin(angle) * height, zAt(t) - STERN);
+    });
+});
+add(ribbon(lid), glass, 0, 0, 0, canopy);
+// Son cadre métallique, posé sur le rebord
+const frame = [...lid.map(arc => arc[0]), ...lid.map(arc => arc[16]).reverse()];
+frame.push(frame[0]);
+add(tube(frame, 0.035), metal, 0, 0, 0, canopy);
+add(cylinder(0.5, 0.1), metal, 0, rimY + 0.05, STERN - 0.02).rotation.z = Math.PI / 2;
 
 let canopyTarget = CANOPY_OPEN;
 export function closeCanopy(closed: boolean): void {
