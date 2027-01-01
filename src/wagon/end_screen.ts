@@ -9,20 +9,24 @@ panel.innerHTML = `
     <div>
         <h1>Tu as rejoint la baleine !</h1>
         <p>La grande baleine et son bébé sont ravis de te voir.</p>
+        <div class="cards"></div>
         <button data-action="restart">Recommencer</button>
-        <button data-action="explore">Continuer à explorer</button>
     </div>`;
 document.body.appendChild(panel);
 
 panel.addEventListener("click", event => {
-    const action = (event.target as HTMLElement).dataset.action;
-    if (action === "restart") window.location.reload();
-    if (action === "explore") {
-        panel.hidden = true;
-        document.querySelector<HTMLCanvasElement>("#renderCanvas")?.focus();
-    }
+    if ((event.target as HTMLElement).dataset.action === "restart") window.location.reload();
 });
 
+// L'album est fourni par photo.ts au moment d'afficher l'écran
+let albumCards: () => Node[] = () => [];
+export function setEndAlbum(cards: () => Node[]): void {
+    albumCards = cards;
+}
+
 export function showEndScreen(): void {
-    setTimeout(() => panel.hidden = false, 6000); // Le temps d'admirer la baleine
+    setTimeout(() => {
+        panel.querySelector(".cards")!.replaceChildren(...albumCards());
+        panel.hidden = false;
+    }, 8000); // Le temps d'admirer les baleines
 }

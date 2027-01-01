@@ -482,3 +482,44 @@ html, body {
   transform: translate(50px, 30px) rotate(12deg);
   transition: transform 0.5s ease-in;
 }
+
+/* L'écran de fin : le message, l'album et le bouton */
+#end {
+  align-items: center;
+  padding: 10px;
+  background: rgba(4, 24, 40, 0.35);
+}
+#end > div {
+  width: min(760px, 96vw);
+  max-height: 96vh;
+  overflow: auto;
+}
+#end .cards {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 8px;
+  margin: 10px 0 4px;
+}
+#end figure {
+  margin: 0;
+  padding: 5px 5px 4px;
+  background: #fff;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.18);
+  color: #27356b;
+  font-size: 11px;
+}
+#end figure img,
+#end figure span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  aspect-ratio: 1;
+  background: #dfe7ee;
+  font-size: 28px;
+}
+
+/* L'éecran de fin passe devant la liste et les commandes */
+#end {
+  z-index: 1;
+}

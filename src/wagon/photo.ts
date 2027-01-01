@@ -7,7 +7,7 @@ import { showAlert } from "./hud.ts";
 import { SEA } from "./config.ts";
 import { getDistanceNear } from "./track.ts";
 import { zoneAt, type ZoneId } from "./zones.ts";
-import "./end_screen.ts";
+import { setEndAlbum } from "./end_screen.ts";
 
 /*
     Le photographe sous-marin : depuis la navette ou à pied, on clique sur les
@@ -123,13 +123,9 @@ gallery.hidden = true;
 gallery.innerHTML = `<div><h1>Mon album souvenir</h1><div class="cards"></div><button>Fermer</button></div>`;
 document.body.append(gallery);
 
-function showGallery(visible: boolean): void {
-    gallery.hidden = !visible;
-    if (!visible) {
-        document.querySelector<HTMLCanvasElement>("#renderCanvas")?.focus();
-        return;
-    }
-    gallery.querySelector(".cards")!.replaceChildren(...ALBUM.map(entry => {
+// Une case par photo de la liste : l'image prise, ou un "?"
+function albumCards(): HTMLElement[] {
+    return ALBUM.map(entry => {
         const card  = document.createElement("figure");
         const image = photos.get(entry.id);
         const frame = document.createElement(image ? "img" : "span");
@@ -140,7 +136,17 @@ function showGallery(visible: boolean): void {
         caption.textContent = name[0].toUpperCase() + name.slice(1);
         card.append(frame, caption);
         return card;
-    }));
+    });
+}
+setEndAlbum(albumCards); // L'album est aussi montré sur l'écran de fin
+
+function showGallery(visible: boolean): void {
+    gallery.hidden = !visible;
+    if (!visible) {
+        document.querySelector<HTMLCanvasElement>("#renderCanvas")?.focus();
+        return;
+    }
+    gallery.querySelector(".cards")!.replaceChildren(...albumCards());
 }
 gallery.querySelector("button")!.addEventListener("click", () => showGallery(false));
 window.addEventListener("keydown", event => {
