@@ -28,5 +28,5 @@ export function showEndScreen(): void {
     setTimeout(() => {
         panel.querySelector(".cards")!.replaceChildren(...albumCards());
         panel.hidden = false;
-    }, 8000); // Le temps d'admirer les baleines
+    }, 5000); // Le temps d'admirer les baleines
 }
