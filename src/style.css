@@ -519,7 +519,7 @@ html, body {
   font-size: 28px;
 }
 
-/* L'éecran de fin passe devant la liste et les commandes */
+/* L'écran de fin passe devant la liste et les commandes */
 #end {
   z-index: 1;
 }
