@@ -1,18 +1,10 @@
 import { Color3, Mesh, MeshBuilder, StandardMaterial, Vector3 } from "@babylonjs/core";
 import { scene } from "./base.ts";
-import { DEBUG, RAILS, TRACK } from "./config.ts";
+import { RAILS } from "./config.ts";
 import { getLateral, getTrackPoint, getTrackTangent, trackLength, trackPoints } from "./track.ts";
 
 // Chargement des configurations
 const { GAUGE, SLEEPER_SPACING } = RAILS;
-
-// Debug : affichage des points de passage.
-if( DEBUG ) {
-    TRACK.CONTROL_POINTS.forEach((point, i) => {
-        const marker = MeshBuilder.CreateSphere(`rails.debug.${i}`, {segments:1, diameter:.4}, scene);
-        marker.position = point.clone();
-    });
-}
 
 /* RAILS */
 const metal = new StandardMaterial("rails.metal", scene);

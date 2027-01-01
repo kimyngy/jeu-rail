@@ -1,6 +1,5 @@
 import { Color3, Vector3 } from "@babylonjs/core";
 
-export const DEBUG      = false;
 export const TRACK      = {
     // Points de passage du trajet (les numéros servent aux zones ci-dessous)
     CONTROL_POINTS     : [
